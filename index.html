@@ -1234,6 +1234,10 @@
               h = 0.65 * (1 - pb) + hills * pb;
             }
 
+            // Soften the deepest meadow valleys so the animated sea plane (-0.65 +/- 0.04)
+            // can never poke up through the grass; lowest meadow point is now about -0.33.
+            if (h < -0.2) h = -0.2 + (h + 0.2) * 0.3;
+
             // Grassy perimeter gently transitions into sloping sandy beach (29.0 -> 37.5 -> 39.5)
             if (dist > 29.0) {
               var bt = Math.min(1, (dist - 29.0) / 8.5);
@@ -1337,15 +1341,6 @@
             islandMesh.receiveShadow = true;
             scene.add(islandMesh);
           })();
-
-          // Expanded Turquoise Water Plane
-          var water = new THREE.Mesh(
-            new THREE.CircleGeometry(190, 72),
-            toonMat(0x4cc9d8)
-          );
-          water.rotation.x = -Math.PI / 2;
-          water.position.y = -0.64;
-          scene.add(water);
 
           // Multi-layered Animated Cel-Shaded Waves Sweeping Onto the Sandy Beach Ring
           var waveUniforms = { uTime: { value: 0 } };
@@ -1453,7 +1448,7 @@
 
           // Water Plane + Dual Shoreline Foam Rings
           var water = new THREE.Mesh(
-            new THREE.CircleGeometry(140, 64),
+            new THREE.CircleGeometry(190, 72),
             toonMat(0x4cc9d8)
           );
           water.rotation.x = -Math.PI / 2;
@@ -1558,40 +1553,100 @@
           scene.add(plazaMesh);
 
           // 8 Radiating Organic Stepping-Stone Walkways (Extended for larger island)
-          var pathAngles = [0, Math.PI * 0.25, Math.PI * 0.5, Math.PI * 0.75, Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75];
+          // One gently curved path from the plaza to each memory. Per-memory tuning
+          // [start-angle offset in degrees, sideways bend as a fraction of path length]
+          // was chosen so no path crosses another path, another memory, or a tree.
+          var PATH_TUNING = {
+            flagstaff: [0, -0.12], moriarty: [0, -0.12], concert: [0, -0.12], valentines: [0, -0.12],
+            halloween_26: [0, -0.12], swimming: [0, -0.12], reggae: [0, -0.12], halloween_25: [20, 0.12],
+            mogollon: [0, -0.12], tubing: [0, 0.24], ca_coast: [-20, -0.12], christmas: [0, 0.32]
+          };
           var stoneColors = [0xe3ddd2, 0xd9d2c5, 0xcec6b8, 0xe8e2d7];
           var upAxis = new THREE.Vector3(0, 1, 0);
+          var pathSamples = []; // dense points along every path, used by the grass mask
 
-          pathAngles.forEach(function (ang, pIdx) {
-            for (var dist = 4.3; dist <= 22.0; dist += 1.55) {
-              var wobble = ((Math.round(dist * 10) % 2 === 0) ? 1 : -1) * 0.18;
-              var px = Math.cos(ang) * dist - Math.sin(ang) * wobble;
-              var pz = Math.sin(ang) * dist + Math.cos(ang) * wobble;
-              var py = getTerrainHeight(px, pz);
-              var n = getTerrainNormal(px, pz);
+          function quadPoint(p0, c, p1, t) {
+            var it = 1 - t;
+            return {
+              x: it * it * p0.x + 2 * it * t * c.x + t * t * p1.x,
+              z: it * it * p0.z + 2 * it * t * c.z + t * t * p1.z
+            };
+          }
 
-              var stone = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.46, 0.52, 0.08, 10),
-                toonMat(stoneColors[(pIdx + Math.floor(dist)) % stoneColors.length])
-              );
-              stone.scale.set(1.15, 1, 0.88);
-              stone.position.set(px, py + 0.025, pz);
-              stone.quaternion.setFromUnitVectors(upAxis, n);
-              stone.receiveShadow = true;
-              scene.add(stone);
+          var stoneSpots = [];
+          var pebbleSpots = [];
+          CONTENT.memories.forEach(function (mem, mIdx) {
+            var mx = mem.position[0];
+            var mz = mem.position[2];
+            var tune = PATH_TUNING[mem.id] || [0, -0.12];
+            var th = Math.atan2(mz, mx) + tune[0] * Math.PI / 180;
+            var p0 = { x: Math.cos(th) * 4.4, z: Math.sin(th) * 4.4 };
+            var p1 = { x: mx, z: mz };
+            var len = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+            var nx = -(p1.z - p0.z) / len;
+            var nz = (p1.x - p0.x) / len;
+            var c = { x: (p0.x + p1.x) / 2 + nx * tune[1] * len, z: (p0.z + p1.z) / 2 + nz * tune[1] * len };
 
-              // Tiny companion pebble
-              var peb = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.16, 0.19, 0.06, 7),
-                toonMat(0xd2cabd)
-              );
-              var pbx = px + Math.sin(ang) * 0.56;
-              var pbz = pz - Math.cos(ang) * 0.56;
-              peb.position.set(pbx, getTerrainHeight(pbx, pbz) + 0.02, pbz);
-              peb.quaternion.setFromUnitVectors(upAxis, getTerrainNormal(pbx, pbz));
-              scene.add(peb);
+            // walk the curve by arc length, stop at the memory pad edge
+            var prev = p0;
+            var acc = 0.7;
+            var stoneN = 0;
+            for (var i = 1; i <= 240; i++) {
+              var cur = quadPoint(p0, c, p1, i / 240);
+              var seg = Math.hypot(cur.x - prev.x, cur.z - prev.z);
+              if (Math.hypot(cur.x - mx, cur.z - mz) < 2.45) break;
+              pathSamples.push(cur);
+              acc += seg;
+              if (acc >= 1.45) {
+                acc = 0;
+                var tx = (cur.x - prev.x) / (seg || 1);
+                var tz = (cur.z - prev.z) / (seg || 1);
+                var side = (stoneN % 2 === 0 ? 1 : -1) * 0.18;
+                var sx = cur.x - tz * side;
+                var sz = cur.z + tx * side;
+                stoneSpots.push({ x: sx, z: sz, yaw: Math.atan2(tx, tz), color: stoneColors[(mIdx + stoneN) % stoneColors.length] });
+                pebbleSpots.push({ x: sx - tz * 0.56 * (side > 0 ? 1 : -1), z: sz + tx * 0.56 * (side > 0 ? 1 : -1) });
+                stoneN++;
+              }
+              prev = cur;
             }
           });
+
+          (function buildPathInstances() {
+            var tmpM = new THREE.Matrix4();
+            var tmpQ = new THREE.Quaternion();
+            var yawQ = new THREE.Quaternion();
+            var tmpS = new THREE.Vector3();
+            var tmpP = new THREE.Vector3();
+            var tmpC = new THREE.Color();
+
+            var stoneMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.46, 0.52, 0.08, 10), toonMat(0xffffff), stoneSpots.length);
+            stoneSpots.forEach(function (sp, i) {
+              tmpQ.setFromUnitVectors(upAxis, getTerrainNormal(sp.x, sp.z));
+              yawQ.setFromAxisAngle(upAxis, sp.yaw);
+              tmpQ.multiply(yawQ);
+              tmpP.set(sp.x, getTerrainHeight(sp.x, sp.z) + 0.025, sp.z);
+              tmpS.set(1.15, 1, 0.88);
+              tmpM.compose(tmpP, tmpQ, tmpS);
+              stoneMesh.setMatrixAt(i, tmpM);
+              stoneMesh.setColorAt(i, tmpC.setHex(sp.color));
+            });
+            stoneMesh.instanceMatrix.needsUpdate = true;
+            if (stoneMesh.instanceColor) stoneMesh.instanceColor.needsUpdate = true;
+            stoneMesh.receiveShadow = true;
+            scene.add(stoneMesh);
+
+            var pebbleMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.19, 0.06, 7), toonMat(0xd2cabd), pebbleSpots.length);
+            pebbleSpots.forEach(function (pp, i) {
+              tmpQ.setFromUnitVectors(upAxis, getTerrainNormal(pp.x, pp.z));
+              tmpP.set(pp.x, getTerrainHeight(pp.x, pp.z) + 0.02, pp.z);
+              tmpS.set(1, 1, 1);
+              tmpM.compose(tmpP, tmpQ, tmpS);
+              pebbleMesh.setMatrixAt(i, tmpM);
+            });
+            pebbleMesh.instanceMatrix.needsUpdate = true;
+            scene.add(pebbleMesh);
+          })();
 
           /* -------------------------------------------------------------------
              6. UNIFORM WIND-SWEPT 3D GRASS FIELD (INSTANCEDMESH + SHADER)
@@ -1611,16 +1666,14 @@
               if (Math.hypot(x - mPos[0], z - mPos[2]) < 3.65) return true;
             }
 
-            // 8 extended radiating walkways cleared (1.05 width)
-            if (dCenter <= 22.8) {
-              for (var j = 0; j < pathAngles.length; j++) {
-                var a = pathAngles[j];
-                var proj = x * Math.cos(a) + z * Math.sin(a);
-                if (proj > 3.6 && proj < 22.8) {
-                  var perp = Math.abs(-x * Math.sin(a) + z * Math.cos(a));
-                  if (perp < 1.05) return true;
-                }
-              }
+            // Curved walkways to every memory cleared (1.05 width)
+            for (var j = 0; j < pathSamples.length; j++) {
+              var ps = pathSamples[j];
+              var dx = x - ps.x;
+              if (dx > 1.05 || dx < -1.05) continue;
+              var dz = z - ps.z;
+              if (dz > 1.05 || dz < -1.05) continue;
+              if (dx * dx + dz * dz < 1.1025) return true;
             }
             return false;
           }
@@ -3329,6 +3382,11 @@
             );
             camera.position.lerp(camTarget, Math.min(1, dt * 6));
             camera.lookAt(player.group.position.x, player.group.position.y + 0.7, player.group.position.z);
+            if (window.__mi && window.__mi.camOverride) {
+              var co = window.__mi.camOverride;
+              camera.position.set(co[0], co[1], co[2]);
+              camera.lookAt(co[3], co[4], co[5]);
+            }
 
             renderer.render(scene, camera);
             updateConfetti();
@@ -3339,6 +3397,7 @@
             window.__mi = {
               player: player,
               rex: rex,
+              scene: scene,
               interactiveObjects: interactiveObjects,
               boneMeshes: boneMeshes,
               trigger: triggerInteraction,

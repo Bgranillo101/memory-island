@@ -6,6 +6,7 @@
 > - Finale: swap the Birthday Cake + confetti for a heart-themed reveal (e.g. a big glowing heart + heart confetti). The 5 Golden Bones hunt stays.
 > - The "Birthday Letter" becomes a love letter.
 > - Pink/heart accents in the HUD and modals are fine, but the locked 3D world specs in section 4 still apply, and the sky stays `#8CE0E8`.
+> **Update 2026-12-10 (user request):** the 8 straight radial walkways were replaced by 12 gently curved paths, one ending at each memory (`PATH_TUNING` in `index.html`). Stones and pebbles are now 2 InstancedMeshes. The deepest meadow valleys were raised slightly and a duplicate sea plane removed, so the animated sea no longer shows through the grass.
 > The sections below are the original handoff and still say "Birthday"; the note above overrides them.
 
 ## 1. Project Overview
