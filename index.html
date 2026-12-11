@@ -3111,10 +3111,10 @@
               countEl.style.display = 'none';
               return;
             }
-            // portrait photos get a taller 4:5 frame so full-length outfits aren't cropped
+            // frame follows each photo's own shape (between 4:5 tall and 16:9 wide) so little is cropped
             img.onload = function () {
-              var portrait = img.naturalHeight > img.naturalWidth * 1.05;
-              document.getElementById('mem-photo-wrap').style.aspectRatio = portrait ? '4 / 5' : '4 / 3';
+              var ratio = Math.max(0.8, Math.min(16 / 9, img.naturalWidth / img.naturalHeight));
+              document.getElementById('mem-photo-wrap').style.aspectRatio = String(ratio);
             };
             img.src = galleryPhotos[galleryIndex];
             img.style.display = 'block';
