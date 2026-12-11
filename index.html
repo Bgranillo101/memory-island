@@ -395,6 +395,12 @@
       display: none;
     }
 
+    .polaroid-card.photos-only #mem-date,
+    .polaroid-card.photos-only #mem-title,
+    .polaroid-card.photos-only #mem-note {
+      display: none;
+    }
+
     .photo-count {
       position: absolute;
       right: 10px;
@@ -3170,6 +3176,8 @@
             document.getElementById('mem-ph-emoji').textContent = mem.emoji;
             renderGalleryPhoto();
 
+            // Memories with photos are photos-only (no title, date or note)
+            wrap.parentNode.classList.toggle('photos-only', galleryPhotos.length > 0);
             document.getElementById('mem-date').textContent = mem.date;
             document.getElementById('mem-title').textContent = mem.title;
             document.getElementById('mem-note').textContent = mem.note;
