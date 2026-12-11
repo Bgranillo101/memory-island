@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
-from make_icons import draw as draw_current, heart_points  # noqa: E402
+from make_icons import draw_heart_on_island as draw_current, heart_points  # noqa: E402
 
 S = 1024
 INK = (42, 31, 45)
@@ -155,7 +155,7 @@ def concept_rex():
 
 
 CONCEPTS = [
-    ("A_current", "A · Heart on Island", "What's in icons/ now", lambda: draw_current(1.0)),
+    ("A_current", "A · Heart on Island", "Previous icon", lambda: draw_current(1.0)),
     ("B_heart_island", "B · Heart-Shaped Island", "The island IS the heart", concept_heart_island),
     ("C_polaroid", "C · Memory Polaroid", "Leans into 'memories'", concept_polaroid),
     ("D_rex", "D · Rex With a Heart", "Most personal", concept_rex),
