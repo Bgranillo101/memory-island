@@ -38,9 +38,11 @@
 
     #canvas-container {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100vw;
       height: 100vh;
+      height: 100lvh; /* full physical screen in the Home Screen app, incl. the home-indicator strip */
       background-color: #8CE0E8;
       z-index: 1;
       touch-action: none;
@@ -55,9 +57,11 @@
 
     #confetti-canvas {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100vw;
       height: 100vh;
+      height: 100lvh;
       pointer-events: none;
       z-index: 90;
     }
@@ -1009,11 +1013,24 @@
           /* -------------------------------------------------------------------
              3. THREE.JS SCENE, CAMERA, RENDERER & CEL-SHADED TOON HELPERS
              ------------------------------------------------------------------- */
+          // iOS Home Screen apps can report a height that stops short of the home-indicator
+          // strip, leaving a colored bar at the bottom. Use the tallest reliable measurement,
+          // and in standalone mode the physical screen size.
           function getViewportSize() {
-            return {
-              w: window.innerWidth || document.documentElement.clientWidth || 390,
-              h: window.innerHeight || document.documentElement.clientHeight || 844
-            };
+            var de = document.documentElement;
+            var w = window.innerWidth || de.clientWidth || 390;
+            var h = Math.max(window.innerHeight || 0, de.clientHeight || 0);
+            var cont = document.getElementById('canvas-container');
+            if (cont) h = Math.max(h, Math.round(cont.getBoundingClientRect().height));
+            var standalone = window.navigator.standalone === true ||
+              (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            if (standalone && window.screen && screen.width && screen.height) {
+              var portrait = h >= w;
+              var sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+              var sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+              if (Math.abs(sw - w) <= 2) h = Math.max(h, sh);
+            }
+            return { w: w, h: h || 844 };
           }
 
           var vp = getViewportSize();
@@ -3061,9 +3078,14 @@
             resizeConfetti();
           }
           window.addEventListener('resize', onResize);
+          window.addEventListener('orientationchange', function () { setTimeout(onResize, 300); });
+          window.addEventListener('pageshow', onResize);
           if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', onResize);
           }
+          // iOS settles the real viewport size a moment after a Home Screen launch
+          setTimeout(onResize, 250);
+          setTimeout(onResize, 1000);
 
           /* -------------------------------------------------------------------
              13. MAIN 60 FPS ANIMATION LOOP
