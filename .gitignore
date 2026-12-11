@@ -1,0 +1,4 @@
+# Original full-res photos stay local (large + contain GPS metadata)
+assets/photos-src/
+__pycache__/
+.DS_Store
