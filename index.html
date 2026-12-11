@@ -2039,6 +2039,8 @@
             var jeansMat = toonMat(0x0d1424); // dark blue jeans
             var shoeMat = toonMat(0x151515);   // black shoes
             var eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1414 });
+            var goldMat = toonMat(0xf2c14e, { emissive: 0x7a5200, emissiveIntensity: 0.35 });
+            var diamondMat = new THREE.MeshBasicMaterial({ color: 0xf2fbff });
             var glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
             // Petite compact body (Animal Crossing chibi proportions)
@@ -2071,12 +2073,40 @@
             rightArm.add(raMesh, rHand);
             group.add(rightArm);
 
+            // Gold bracelet (left wrist) + gold rings on both hands
+            var bracelet = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.02, 6, 16), goldMat);
+            bracelet.rotation.x = Math.PI / 2;
+            bracelet.position.y = -0.215;
+            rightArm.add(bracelet);
+            [leftArm, rightArm].forEach(function (arm) {
+              [[-0.025, 0.07], [0.03, 0.065]].forEach(function (rp) {
+                var ring = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.009, 5, 10), goldMat);
+                ring.position.set(rp[0], -0.31, rp[1]);
+                ring.rotation.x = Math.PI / 2;
+                arm.add(ring);
+              });
+            });
+
+            // Thin gold necklace with a tiny pendant
+            var necklace = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.0055, 5, 36), goldMat);
+            necklace.rotation.x = Math.PI / 2 + 0.32;
+            necklace.position.set(0, 0.86, 0.02);
+            group.add(necklace);
+            var pendant = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), goldMat);
+            pendant.position.set(0, 0.86 - 0.255 * Math.sin(0.32) - 0.02, 0.02 + 0.255 * Math.cos(0.32));
+            group.add(pendant);
+
             // Short legs + white sneakers
             function makeLeg(xOff) {
               var lg = new THREE.Group();
               lg.position.set(xOff, 0.34, 0);
               var shin = createCapsule(0.085, 0.18, jeansMat, true, 1.08);
               shin.position.y = -0.12;
+              var flare = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.125, 0.13, 12), jeansMat);
+              flare.position.y = -0.195;
+              flare.castShadow = true;
+              addToonOutline(flare, 1.07);
+              lg.add(flare);
               var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.19), shoeMat);
               shoe.position.set(0, -0.25, 0.035);
               addToonOutline(shoe, 1.08);
@@ -2107,6 +2137,22 @@
               blush.position.set(ex * 1.48, -0.09, 0.44);
               headGroup.add(eye, glint, blush);
             });
+
+            // Small gold hoop earrings (just in front of the side curls so they show)
+            [-1, 1].forEach(function (side) {
+              var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 6, 16), goldMat);
+              hoop.position.set(side * 0.47, -0.2, 0.24);
+              hoop.rotation.y = Math.PI / 2 - side * 0.5;
+              headGroup.add(hoop);
+            });
+            // Nose: diamond stud on her right nostril (-x, she faces +z), thin gold hoop on her left (+x)
+            var stud = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), diamondMat);
+            stud.position.set(-0.05, -0.085, 0.512);
+            headGroup.add(stud);
+            var noseRing = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 5, 12), goldMat);
+            noseRing.position.set(0.05, -0.1, 0.5);
+            noseRing.rotation.y = Math.PI / 2 - 0.35;
+            headGroup.add(noseRing);
 
             // Sculpted full hair cap (zero scalp gap from overhead camera)
             var hairCap = new THREE.Mesh(
