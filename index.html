@@ -732,21 +732,33 @@
     .wr-flip-tip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 16px) + 44px); left: 0; right: 0; font-size: 12px; font-weight: 800; color: #fff; opacity: 0; text-transform: uppercase; letter-spacing: .1em; }
 
     /* artists */
-    .wr-sleeves { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
-    .wr-sleeve-row { position: relative; display: flex; align-items: center; gap: 14px; height: 62px; }
-    .wr-sleeve { position: relative; z-index: 2; flex: 0 0 62px; height: 62px; border-radius: 6px; display: flex; align-items: flex-end; justify-content: flex-start; padding: 5px; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
-    .wr-sleeve-rank { font-weight: 900; font-size: 15px; }
+    .wr-sleeves { display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 360px; }
+    .wr-sleeve-row { position: relative; display: flex; align-items: center; gap: 14px; height: 60px; }
+    .wr-sleeve { position: relative; z-index: 2; flex: 0 0 60px; height: 60px; border-radius: 6px; display: flex; align-items: flex-end; justify-content: flex-start; padding: 5px; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+    .wr-sleeve-rank { font-weight: 900; font-size: 15px; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
     .wr-disc {
-      position: absolute; left: 4px; top: 4px; z-index: 1; width: 54px; height: 54px; border-radius: 50%;
+      position: absolute; left: 4px; top: 4px; z-index: 1; width: 52px; height: 52px; border-radius: 50%;
       background: radial-gradient(circle, #ff4d7d 0 16%, #111 17% 30%, #262626 31% 33%, #111 34% 46%, #262626 47% 49%, #111 50%);
       box-shadow: 0 0 0 1px #333;
     }
     .wr-sleeve-name { position: relative; z-index: 2; margin-left: 30px; font-size: 21px; font-weight: 800; text-align: left; }
     .wr-tease { font-size: 17px; font-weight: 800; opacity: 0; color: #ffb3c6; }
-    .wr-number-one {
-      font-size: clamp(54px, 19vw, 88px); font-weight: 900; letter-spacing: -.02em; line-height: 1;
+    .wr-number-one { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .wr-one-photo {
+      width: clamp(76px, 22vw, 100px); height: clamp(76px, 22vw, 100px); border-radius: 50%; object-fit: cover;
+      border: 4px solid #ffe066; box-shadow: 0 0 0 4px #c9184a, 0 0 28px rgba(255,77,125,.85);
+    }
+    .wr-one-name {
+      font-size: clamp(44px, 15vw, 76px); font-weight: 900; letter-spacing: -.02em; line-height: 1;
       color: #ffe066; text-shadow: 0 0 22px rgba(255,77,125,.8), 0 6px 0 #c9184a;
     }
+    .wr-credits {
+      position: absolute; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom, 16px) + 40px);
+      font-size: 8.5px; line-height: 1.35; opacity: .45; font-weight: 600;
+    }
+    .wr-game-logo { max-width: 86%; max-height: 64px; object-fit: contain; }
+    .bold .wr-game-logo { filter: drop-shadow(0 0 10px rgba(124,243,255,.75)); }
+    .wr-flip.static { cursor: default; }
 
     /* closing */
     .wr-close-stat { font-size: clamp(90px, 32vw, 140px); font-weight: 900; line-height: 1; text-shadow: 0 8px 0 rgba(0,0,0,.15); }
@@ -1086,10 +1098,19 @@
               ],
               appsCaption: 'Our most-used apps, together 📱',
               games: [
-                { name: 'Adopt Me', emoji: '🐶🏡', tagline: 'the cozy one', back: 'Raising the cutest pets on the server together 🐾' },
-                { name: 'Fortnite', emoji: '🪂⚡', tagline: 'the sweaty one', back: 'Drop in, squad up, and somehow always end up in the storm 🌪️' }
+                // back: '' = card doesn't flip
+                { name: 'Adopt Me', logo: 'assets/wrapped/adoptme.png', emoji: '🐶🏡', tagline: 'the cozy one', back: '' },
+                { name: 'Fortnite', logo: 'assets/wrapped/fortnite.png', emoji: '🪂⚡', tagline: 'the sweaty one', back: 'Drop in, squad up, and somehow always end up in the storm 🌪️' }
               ],
-              artists: ['Marvin Gaye', 'Jeff Buckley', 'Sade', 'Miguel', 'GUNNA!!!'],
+              // Countdown order: #5 first, last entry is #1. Photos from Wikimedia Commons (see credits).
+              artists: [
+                { name: 'Marvin Gaye', img: 'assets/wrapped/marvin.jpg' },
+                { name: 'Jeff Buckley', img: 'assets/wrapped/jeff.jpg' },
+                { name: 'Sade', img: 'assets/wrapped/sade.jpg' },
+                { name: 'Miguel', img: 'assets/wrapped/miguel.jpg' },
+                { name: 'GUNNA!!!', img: 'assets/wrapped/gunna.jpg' }
+              ],
+              artistCredits: 'Photos via Wikimedia Commons: Marvin Gaye (public domain) · Jeff Buckley sketch by richoz (CC BY 2.0) · Sade by Thilo Parg (CC BY-SA 3.0) · Miguel by Library of Congress Life (CC0) · Gunna by HOTSPOTATL (CC BY 3.0)',
               closing: {
                 stat: '#1',
                 label: 'My Favorite Person 💖',
@@ -3375,16 +3396,25 @@
                   } else {
                     half.appendChild(el('div', 'wr-flash'));
                   }
-                  var card = el('div', 'wr-flip');
+                  var card = el('div', g.back ? 'wr-flip' : 'wr-flip static');
                   var inner = el('div', 'wr-flip-inner');
                   var front = el('div', 'wr-face front');
                   front.appendChild(el('div', 'wr-game-emoji', g.emoji));
-                  front.appendChild(el('div', 'wr-game-name', g.name));
+                  if (g.logo) {
+                    var logo = el('img', 'wr-game-logo');
+                    logo.src = g.logo;
+                    logo.alt = g.name;
+                    front.appendChild(logo);
+                  } else {
+                    front.appendChild(el('div', 'wr-game-name', g.name));
+                  }
                   front.appendChild(el('div', 'wr-game-tag', g.tagline));
-                  var back = el('div', 'wr-face back');
-                  back.appendChild(el('div', 'wr-game-back', g.back));
                   inner.appendChild(front);
-                  inner.appendChild(back);
+                  if (g.back) {
+                    var back = el('div', 'wr-face back');
+                    back.appendChild(el('div', 'wr-game-back', g.back));
+                    inner.appendChild(back);
+                  }
                   card.appendChild(inner);
                   half.appendChild(card);
                   s.appendChild(half);
@@ -3401,7 +3431,8 @@
                 var badge = el('div', 'wr-split-badge', 'FAVORITE GAMES');
                 s.appendChild(badge);
                 anim(badge, [{ transform: 'translate(-50%,-50%) scale(0) rotate(-8deg)' }, { transform: 'translate(-50%,-50%) scale(1) rotate(-4deg)' }], 500, 2000, SPRING);
-                var tip = el('div', 'wr-flip-tip', 'tap a game to flip it');
+                var flippable = W.games.filter(function (g) { return g.back; });
+                var tip = el('div', 'wr-flip-tip', flippable.length === 1 ? 'tap ' + flippable[0].name + ' to flip it' : (flippable.length ? 'tap a game to flip it' : ''));
                 s.appendChild(tip);
                 anim(tip, [{ opacity: 0 }, { opacity: 0.85 }], 400, 2400);
                 return 2600;
@@ -3415,11 +3446,17 @@
                 s.appendChild(list);
                 var n = W.artists.length;
                 var palette = ['#ff9f1c', '#2ec4b6', '#e71d36', '#7b2ff7', '#ffbf69'];
-                W.artists.slice(0, n - 1).forEach(function (name, i) {
+                W.artists.slice(0, n - 1).forEach(function (artist, i) {
+                  var name = artist.name || artist;
                   var rank = n - i;
                   var row = el('div', 'wr-sleeve-row');
                   var sleeve = el('div', 'wr-sleeve');
                   sleeve.style.background = 'linear-gradient(135deg,' + palette[i % palette.length] + ', #111)';
+                  if (artist.img) {
+                    sleeve.style.backgroundImage = 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.7)), url(' + artist.img + ')';
+                    sleeve.style.backgroundSize = 'cover';
+                    sleeve.style.backgroundPosition = 'center';
+                  }
                   sleeve.appendChild(el('span', 'wr-sleeve-rank', '#' + rank));
                   var disc = el('div', 'wr-disc');
                   row.appendChild(disc);
@@ -3443,9 +3480,18 @@
                   for (var r = 0; r < 10; r++) playTone(140, 0.05, 'square', 0.035, r * 0.12);
                 }, tDrum);
                 var tSlam = tDrum + 1500;
-                var one = el('div', 'wr-number-one', W.artists[n - 1]);
+                var top1 = W.artists[n - 1];
+                var one = el('div', 'wr-number-one');
+                if (top1.img) {
+                  var ph = el('img', 'wr-one-photo');
+                  ph.src = top1.img;
+                  ph.alt = top1.name;
+                  one.appendChild(ph);
+                }
+                one.appendChild(el('div', 'wr-one-name', top1.name || top1));
                 one.style.opacity = '0';
                 s.appendChild(one);
+
                 wrLater(function () {
                   anim(one, [
                     { opacity: 0, transform: 'scale(4) rotate(-6deg)' },
@@ -3480,6 +3526,7 @@
                 anim(sub, [{ opacity: 0 }, { opacity: 0.95 }], 600, 1100);
                 var nxt = el('div', 'wr-sub small', W.closing.next);
                 s.appendChild(nxt);
+                if (W.artistCredits) s.appendChild(el('div', 'wr-credits', W.artistCredits));
                 anim(nxt, [{ opacity: 0 }, { opacity: 0.85 }], 600, 1800);
                 return 2200;
               }
@@ -3579,6 +3626,10 @@
           }
 
           function openWrappedModal() {
+            W.artists.concat(W.games).forEach(function (a) {
+              var src = a.img || a.logo;
+              if (src) { var im = new Image(); im.src = src; }
+            });
             modalOpen = true;
             resetJoystick();
             sfx.tap();
@@ -3619,7 +3670,7 @@
               }
               if (dy < -55 && Math.abs(dy) > Math.abs(dx)) { nextWrapped(); return; }
               if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
-              var card = e.target.closest('.wr-flip');
+              var card = e.target.closest('.wr-flip:not(.static)');
               if (card) {
                 card.classList.toggle('flipped');
                 playTone(660, 0.08, 'triangle', 0.06, 0);
