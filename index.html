@@ -2037,7 +2037,7 @@
             var curlMat2 = hairMat;
             var topMat = toonMat(0x3a0d13);   // dark red tank top
             var jeansMat = toonMat(0x0d1424); // dark blue jeans
-            var shoeMat = toonMat(0xffffff);
+            var shoeMat = toonMat(0x151515);   // black shoes
             var eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1414 });
             var glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
@@ -2077,8 +2077,8 @@
               lg.position.set(xOff, 0.34, 0);
               var shin = createCapsule(0.085, 0.18, jeansMat, true, 1.08);
               shin.position.y = -0.12;
-              var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.24), shoeMat);
-              shoe.position.set(0, -0.26, 0.04);
+              var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.19), shoeMat);
+              shoe.position.set(0, -0.25, 0.035);
               addToonOutline(shoe, 1.08);
               lg.add(shin, shoe);
               return lg;
