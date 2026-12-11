@@ -2030,11 +2030,13 @@
             var group = new THREE.Group();
             var skinMat = toonMat(0xa86e48);
             var blushMat = toonMat(0xc86d5b);
-            var hairCapMat = toonMat(0x231712);
-            var curlMat1 = toonMat(0x2b1b14);
-            var curlMat2 = toonMat(0x3a241a);
-            var topMat = toonMat(0xc8b6ff);
-            var skirtMat = toonMat(0x457b9d);
+            // One uniform dark-brown hair color for cap + curls
+            var hairMat = toonMat(0x2b1b14);
+            var hairCapMat = hairMat;
+            var curlMat1 = hairMat;
+            var curlMat2 = hairMat;
+            var topMat = toonMat(0x8b1e2d);   // dark red tank top
+            var jeansMat = toonMat(0x1f2f57); // dark blue jeans
             var shoeMat = toonMat(0xffffff);
             var eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a1414 });
             var glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -2044,7 +2046,7 @@
             torso.position.y = 0.68;
             group.add(torso);
 
-            var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.31, 0.24, 12), skirtMat);
+            var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.25, 0.24, 12), jeansMat);
             skirt.position.y = 0.44;
             skirt.castShadow = true;
             addToonOutline(skirt, 1.07);
@@ -2053,7 +2055,7 @@
             // Short arms
             var leftArm = new THREE.Group();
             leftArm.position.set(-0.3, 0.82, 0);
-            var laMesh = createCapsule(0.085, 0.22, topMat, true, 1.08);
+            var laMesh = createCapsule(0.075, 0.22, skinMat, true, 1.08);
             laMesh.position.y = -0.14;
             var lHand = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), skinMat);
             lHand.position.y = -0.28;
@@ -2062,7 +2064,7 @@
 
             var rightArm = new THREE.Group();
             rightArm.position.set(0.3, 0.82, 0);
-            var raMesh = createCapsule(0.085, 0.22, topMat, true, 1.08);
+            var raMesh = createCapsule(0.075, 0.22, skinMat, true, 1.08);
             raMesh.position.y = -0.14;
             var rHand = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), skinMat);
             rHand.position.y = -0.28;
@@ -2073,7 +2075,7 @@
             function makeLeg(xOff) {
               var lg = new THREE.Group();
               lg.position.set(xOff, 0.34, 0);
-              var shin = createCapsule(0.08, 0.18, skinMat, true, 1.08);
+              var shin = createCapsule(0.085, 0.18, jeansMat, true, 1.08);
               shin.position.y = -0.12;
               var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.11, 0.24), shoeMat);
               shoe.position.set(0, -0.26, 0.04);
