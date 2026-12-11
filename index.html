@@ -2140,8 +2140,8 @@
 
             // Small gold hoop earrings (just in front of the side curls so they show)
             [-1, 1].forEach(function (side) {
-              var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 6, 16), goldMat);
-              hoop.position.set(side * 0.47, -0.2, 0.24);
+              var hoop = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.009, 6, 16), goldMat);
+              hoop.position.set(side * 0.47, -0.185, 0.24);
               hoop.rotation.y = Math.PI / 2 - side * 0.5;
               headGroup.add(hoop);
             });
