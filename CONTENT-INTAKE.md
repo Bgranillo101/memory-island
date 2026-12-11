@@ -1,4 +1,4 @@
-# Birthday Island: content to fill in
+# Memory Island: content to fill in
 
 Fill in whatever you have; blanks are fine. I'll move it all into `CONTENT`.
 Photos go in `assets/photos-src/<folder>/` (JPEG/PNG; for HEIC, see below). Order = filename order.
@@ -28,11 +28,11 @@ One per card: a big number/phrase plus a short label. Examples: "12 adventures",
 5.
 6.
 
-## Birthday letter
-(Shown after all 5 Golden Bones are found. Any length; line breaks are kept.)
+## Love letter
+(Shown in the finale after all 5 Golden Bones are found. Any length; line breaks are kept.)
 
 ## Logistics
-- Her birthday (deploy deadline):
+- Date you want to give it to her (deploy deadline):
 - Her name or nickname as it appears in the app:
 - Hosting preference: GitHub Pages / Netlify / Vercel (default: GitHub Pages, private-ish URL)
 

@@ -1,4 +1,12 @@
-# Birthday Island — Claude Code Handoff
+# Memory Island — Claude Code Handoff
+
+> **Update 2026-12-10: renamed from "Birthday Island" to "Memory Island", with a heart/love theme.**
+> It's no longer tied to a birthday. When `index.html` arrives, carry the theme into the app:
+> - Retitle all UI text (welcome card, `<title>`, `apple-mobile-web-app-title`) to "Memory Island".
+> - Finale: swap the Birthday Cake + confetti for a heart-themed reveal (e.g. a big glowing heart + heart confetti). The 5 Golden Bones hunt stays.
+> - The "Birthday Letter" becomes a love letter.
+> - Pink/heart accents in the HUD and modals are fine, but the locked 3D world specs in section 4 still apply, and the sky stays `#8CE0E8`.
+> The sections below are the original handoff and still say "Birthday"; the note above overrides them.
 
 ## 1. Project Overview
 **Birthday Island** is an interactive 3D Animal Crossing–style relationship "Wrapped" and memory-exploration web app built as a birthday gift for a non-technical user.

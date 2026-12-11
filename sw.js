@@ -1,10 +1,10 @@
-/* Birthday Island service worker.
+/* Memory Island service worker.
  * - index.html: network-first (updates show up right away), cached copy if offline.
  * - Shell assets (icons, manifest, vendored three.js): precached, cache-first.
  * - Photos: cached the first time a memory is opened, cache-first afterwards.
  * Bump VERSION whenever shell assets change so old caches are dropped.
  */
-var VERSION = 'bi-v1';
+var VERSION = 'mi-v1';
 var SHELL = [
   './',
   './index.html',

@@ -1,7 +1,7 @@
 {
-  "name": "Birthday Island",
-  "short_name": "Birthday Island",
-  "description": "A little island full of our memories.",
+  "name": "Memory Island",
+  "short_name": "Memory Island",
+  "description": "A little island full of our love and memories.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
