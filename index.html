@@ -2113,7 +2113,8 @@
               new THREE.SphereGeometry(0.545, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.64),
               hairCapMat
             );
-            hairCap.rotation.x = -0.18;
+            // Tilted back so its front edge hides behind the curly bangs (no flat hair on the forehead)
+            hairCap.rotation.x = -0.95;
             hairCap.position.set(0, 0.04, -0.02);
             headGroup.add(hairCap);
 
