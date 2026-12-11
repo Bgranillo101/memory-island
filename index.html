@@ -1018,15 +1018,15 @@
                 propType: 'christmas'
               },
               {
-                id: 'swimming',
-                title: 'Swimming in the Summer',
-                date: 'Summer Days',
-                note: 'Poolside sunshine, floating around in the water, cold drinks, and beating the Arizona heat together.',
-                emoji: '🏊‍♀️☀️',
-                bg: 'linear-gradient(135deg, #89f7fe, #66a6ff)',
+                id: 'asu_football',
+                title: 'ASU Football Games',
+                date: 'Forks Up',
+                note: 'Maroon and gold, stadium lights, storming the field, and screaming our lungs out for the Sun Devils.',
+                emoji: '🏈🔱',
+                bg: 'linear-gradient(135deg, #8c1d40, #ffc627)',
                 imageUrl: '',
                 position: [1.5, 0, 22.5],
-                propType: 'swimming'
+                propType: 'asu_football'
               },
               {
                 id: 'concert',
@@ -1743,7 +1743,7 @@
           // was chosen so no path crosses another path, another memory, or a tree.
           var PATH_TUNING = {
             flagstaff: [0, -0.12], moriarty: [0, -0.12], concert: [0, -0.12], valentines: [0, -0.12],
-            halloween_26: [0, -0.12], swimming: [0, -0.12], reggae: [0, -0.12], halloween_25: [20, 0.12],
+            halloween_26: [0, -0.12], asu_football: [0, -0.12], reggae: [0, -0.12], halloween_25: [20, 0.12],
             mogollon: [0, -0.12], tubing: [0, 0.24], ca_coast: [-20, -0.12], christmas: [0, 0.32]
           };
           var stoneColors = [0xe3ddd2, 0xd9d2c5, 0xcec6b8, 0xe8e2d7];
@@ -2456,18 +2456,20 @@
             } else if (propType === 'christmas') {
               g.add(createConformingPad(cx, cz, centerY, 2.75, 0xdbeeff, { sx: 1.08, sz: 1.02, lift: 0.025 }));
               g.add(createConformingPad(cx, cz, centerY, 2.15, 0xf7fbff, { sx: 1.02, sz: 0.96, lift: 0.04, ox: 0, oz: 0.05 }));
-            } else if (propType === 'swimming') {
-              g.add(createConformingPad(cx, cz, centerY, 2.75, 0xdce8eb, { sx: 1.08, sz: 0.96, lift: 0.025, ox: 0.1, oz: 0 }));
-              var t1 = toonMat(0xe8b896);
-              var t2 = toonMat(0xf4f8fa);
-              for (var tx = -2; tx <= 2; tx++) {
-                for (var tz = -2; tz <= 2; tz++) {
-                  if (Math.abs(tx) <= 1 && Math.abs(tz) <= 1) continue;
-                  var tile = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.03, 0.64), (tx + tz) % 2 === 0 ? t1 : t2);
-                  placeOnSlope(tile, cx, cz, centerY, tx * 0.74, tz * 0.7, 0.045, 1.0);
-                  g.add(tile);
-                }
+            } else if (propType === 'asu_football') {
+              g.add(createConformingPad(cx, cz, centerY, 2.75, 0x3f9d46, { sx: 1.08, sz: 0.96, lift: 0.025, ox: 0.1, oz: 0 }));
+              var lineMat = toonMat(0xffffff);
+              for (var yl = -3; yl <= 3; yl++) {
+                var yard = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 1.7), lineMat);
+                placeOnSlope(yard, cx, cz, centerY, yl * 0.36, 0, 0.05, 1.0);
+                g.add(yard);
               }
+              var ezMat = toonMat(0x8c1d40);
+              [-1.55, 1.55].forEach(function (ex) {
+                var ez = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.025, 1.7), ezMat);
+                placeOnSlope(ez, cx, cz, centerY, ex, 0, 0.05, 1.0);
+                g.add(ez);
+              });
             } else if (propType === 'concert') {
               g.add(createConformingPad(cx, cz, centerY, 2.75, 0x2c303a, { sx: 1.1, sz: 0.96, lift: 0.025, ox: 0, oz: 0.1 }));
               g.add(createConformingPad(cx, cz, centerY, 1.85, 0x3b4238, { sx: 1.04, sz: 0.78, lift: 0.04, ox: 0, oz: 0.55 }));
@@ -2680,30 +2682,36 @@
                 placeOnSlope(gift, cx, cz, memY, bx[0], bx[1], 0.18, 0.45);
                 g.add(gift);
               });
-            } else if (mem.propType === 'swimming') {
-              var poolGroup = new THREE.Group();
-              var pool = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 1.35), toonMat(0x48cae4));
-              pool.position.y = 0.08;
-              var poolSkirt = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.38, 1.42), toonMat(0xdce8eb));
-              poolSkirt.position.y = -0.14;
-              poolGroup.add(pool, poolSkirt);
-              placeOnSlope(poolGroup, cx, cz, memY, -0.15, 0, 0.02, 0.0);
-              g.add(poolGroup);
-              var floatie = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.1, 8, 16), toonMat(0xff758f));
-              floatie.rotation.x = Math.PI / 2;
-              addToonOutline(floatie, 1.07);
-              var floatY = placeOnSlope(floatie, cx, cz, memY, -0.2, 0.05, 0.2, 0.0);
-              g.add(floatie);
-              animatedProps.push({ mesh: floatie, baseY: floatY, speed: 2.0, amp: 0.04 });
-              var umbGroup = new THREE.Group();
-              var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 6), woodMat);
-              pole.position.y = 0.72;
-              var umb = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.4, 8), toonMat(0xffb703));
-              umb.position.y = 1.5;
-              addToonOutline(umb, 1.05);
-              umbGroup.add(pole, umb);
-              placeOnSlope(umbGroup, cx, cz, memY, 1.15, -0.55, 0.0, 0.0);
-              g.add(umbGroup);
+            } else if (mem.propType === 'asu_football') {
+              var goldMat = toonMat(0xffc627);
+              [-1.85, 1.85].forEach(function (gx) {
+                var gp = new THREE.Group();
+                var post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.75, 8), goldMat);
+                post.position.y = 0.37;
+                var cross = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.95), goldMat);
+                cross.position.y = 0.75;
+                addToonOutline(cross, 1.15);
+                gp.add(post, cross);
+                [-0.45, 0.45].forEach(function (uz) {
+                  var up = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8), goldMat);
+                  up.position.set(0, 1.2, uz);
+                  addToonOutline(up, 1.15);
+                  gp.add(up);
+                });
+                placeOnSlope(gp, cx, cz, memY, gx, 0, 0.02, 0.0);
+                g.add(gp);
+              });
+              var ball = new THREE.Group();
+              var leather = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 10), toonMat(0x8b4a2b));
+              leather.scale.set(1.55, 1, 1);
+              addToonOutline(leather, 1.06);
+              var lace = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.03, 0.04), toonMat(0xffffff));
+              lace.position.y = 0.215;
+              ball.add(leather, lace);
+              ball.rotation.z = 0.35;
+              var ballY = placeOnSlope(ball, cx, cz, memY, 0, 0.1, 0.75, 0.0);
+              g.add(ball);
+              animatedProps.push({ mesh: ball, baseY: ballY, speed: 2.2, amp: 0.12 });
             } else if (mem.propType === 'concert') {
               var stageGroup = new THREE.Group();
               var stage = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 1.2), toonMat(0x1b1d24));

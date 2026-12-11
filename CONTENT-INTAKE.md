@@ -12,7 +12,7 @@ Every memory already has a title, a subtitle (`date`) and a note from the protot
 | `halloween_25` | 2025 Halloweekend |
 | `halloween_26` | 2026 Halloweekend |
 | `christmas` | 2025 Christmas / New Years |
-| `swimming` | Swimming in the Summer |
+| `asu_football` | ASU Football Games |
 | `concert` | Young Thug Concert |
 | `tubing` | Salt River Tubing |
 | `reggae` | Reggae Fest |

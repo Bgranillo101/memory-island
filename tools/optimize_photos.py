@@ -3,7 +3,7 @@
 
 Drop originals into assets/photos-src/<memory-id>/ (e.g. assets/photos-src/ca_coast/IMG_1234.jpg)
 Memory ids: ca_coast mogollon moriarty halloween_25 halloween_26 christmas
-            swimming concert tubing reggae valentines flagstaff
+            asu_football concert tubing reggae valentines flagstaff
 then run:  python3 tools/optimize_photos.py
 Output:    assets/photos/<memory-id>/01.jpg, 02.jpg, ... (max 1080px wide, quality 80)
            assets/photos/photos.json  (the game reads this; no code edits needed)
@@ -24,7 +24,7 @@ MAX_H = 1440
 QUALITY = 80
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 IDS = {"ca_coast", "mogollon", "moriarty", "halloween_25", "halloween_26", "christmas",
-       "swimming", "concert", "tubing", "reggae", "valentines", "flagstaff"}
+       "asu_football", "concert", "tubing", "reggae", "valentines", "flagstaff"}
 
 
 def main():
