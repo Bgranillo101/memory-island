@@ -1,40 +1,33 @@
-# Memory Island: content to fill in
+# Memory Island: content checklist
 
-Fill in whatever you have; blanks are fine. I'll move it all into `CONTENT`.
-Photos go in `assets/photos-src/<folder>/` (JPEG/PNG; for HEIC, see below). Order = filename order.
+All text lives in the `CONTENT` object near the top of the main script in `index.html` (search for `var CONTENT`).
+Every memory already has a title, a subtitle (`date`) and a note from the prototype. **Read them and make them yours:** they were written as placeholders.
 
-| # | Memory | Folder | Date(s) | Title (if different) | Caption (1 line) | Personal note (2–4 sentences) |
-|---|--------|--------|---------|----------------------|------------------|-------------------------------|
-| 1 | CA Coast Camping (Big Sur) | `big-sur` | | | | |
-| 2 | Mogollon Rim | `mogollon-rim` | | | | |
-| 3 | Moriarty, NM | `moriarty` | | | | |
-| 4 | 2025 Halloweekend | `halloweekend-2025` | | | | |
-| 5 | 2026 Halloweekend | `halloweekend-2026` | | | | |
-| 6 | 2025 Christmas / New Years | `christmas-2025` | | | | |
-| 7 | Summer Swimming | `summer-swimming` | | | | |
-| 8 | Young Thug Concert | `young-thug` | | | | |
-| 9 | Salt River Tubing | `salt-river` | | | | |
-| 10 | Reggae Fest | `reggae-fest` | | | | |
-| 11 | First Valentine's Day | `valentines` | | | | |
-| 12 | Flagstaff w/ Charlie | `flagstaff-charlie` | | | | |
+## 1. Memories: review the `date` (subtitle) and `note` for each
+| id (photo folder) | Memory |
+|---|---|
+| `ca_coast` | CA Coast Camping (SD → Big Sur) |
+| `mogollon` | Mogollon Rim Camping, AZ |
+| `moriarty` | Family Trip to Moriarty, NM |
+| `halloween_25` | 2025 Halloweekend |
+| `halloween_26` | 2026 Halloweekend |
+| `christmas` | 2025 Christmas / New Years |
+| `swimming` | Swimming in the Summer |
+| `concert` | Young Thug Concert |
+| `tubing` | Salt River Tubing |
+| `reggae` | Reggae Fest |
+| `valentines` | Our First Valentine's Day |
+| `flagstaff` | Flagstaff w/ Charlie |
 
-## Year Wrapped stats
-One per card: a big number/phrase plus a short label. Examples: "12 adventures", "1,842 miles driven together", "Top song: ___", "Rex's favorite spot: ___", "Most-said phrase: ___".
+## 2. Photos (as many per memory as you like; she swipes through them)
+1. Put photos in `assets/photos-src/<id>/`, e.g. `assets/photos-src/tubing/`. They're shown in filename order.
+2. Run `python3 tools/optimize_photos.py` (shrinks them, strips location data, writes `assets/photos/photos.json`).
+3. Commit + push. No code edits needed.
 
-1.
-2.
-3.
-4.
-5.
-6.
+HEIC from iPhone: Photos app → select → Share → Options → "Most Compatible", or AirDrop/email them to get JPEGs.
 
-## Love letter
-(Shown in the finale after all 5 Golden Bones are found. Any length; line breaks are kept.)
+## 3. Year Wrapped (`CONTENT.wrapped`, 4 cards)
+Each card: `emoji`, `stat` (big text), `label`, `sub`. Current ones are generic ("12+ adventures", "100% Rex approval", "∞ road trip miles", "#1 favorite person"); swap in real numbers if you have them.
 
-## Logistics
-- Date you want to give it to her (deploy deadline):
-- Her name or nickname as it appears in the app:
-- Hosting preference: GitHub Pages / Netlify / Vercel (default: GitHub Pages, private-ish URL)
-
-## HEIC photos from iPhone
-Easiest: in Photos, select the photos, then Share → Options → turn on "Most Compatible" (or AirDrop/email them), which gives JPEGs.
+## 4. Love letter (`CONTENT.finale`)
+`title` is "I Love You! 💖". `letter` is a placeholder written for the prototype. Rewrite it in your own words; `\n\n` starts a new paragraph.
