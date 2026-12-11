@@ -2522,6 +2522,8 @@
           var interactiveObjects = [];
           var animatedFlames = [];
           var animatedProps = [];
+          var landmarkAnims = []; // one unique animation loop per memory landmark: fn(t)
+          function fadeEnds(ph, k) { return Math.max(0.001, Math.min(1, ph * k, (1 - ph) * k)); }
           var visitedMemories = {};
 
           function addMiniFire(parent, cx, cz, centerY, x, z) {
@@ -2576,6 +2578,7 @@
             var memY = getTerrainHeight(cx, cz);
             g.position.set(cx, memY, cz);
             addThemedTerrain(g, mem.propType, cx, cz, memY);
+            var lY = function (lx, lz) { return getTerrainHeight(cx + lx, cz + lz) - memY; };
 
             var woodMat = toonMat(0x9c6644);
 
@@ -2591,6 +2594,23 @@
               board.rotation.z = 0.25;
               g.add(board);
               addPine(g, cx, cz, memY, -1.35, -0.95, 1.5, false);
+              var puffs = [];
+              for (var sp = 0; sp < 4; sp++) {
+                var puff = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6),
+                  new THREE.MeshBasicMaterial({ color: 0xf1f3f5, transparent: true, opacity: 0.7, depthWrite: false }));
+                g.add(puff);
+                puffs.push(puff);
+              }
+              var smokeY = lY(0.75, 0.55) + 0.45;
+              landmarkAnims.push(function (t) {
+                puffs.forEach(function (pf, i) {
+                  var ph = (t * 0.3 + i / 4) % 1;
+                  pf.position.set(0.75 + Math.sin(ph * 6 + i) * 0.14, smokeY + ph * 1.7, 0.55 + Math.cos(ph * 5 + i) * 0.1);
+                  pf.scale.setScalar(0.5 + ph * 1.8);
+                  pf.material.opacity = 0.6 * (1 - ph);
+                });
+                board.rotation.z = 0.25 + Math.sin(t * 1.4) * 0.08;
+              });
             } else if (mem.propType === 'mogollon') {
               addPine(g, cx, cz, memY, -1.2, -0.9, 1.7, false);
               addPine(g, cx, cz, memY, 1.15, -0.8, 1.45, false);
@@ -2609,6 +2629,19 @@
               logGroup.add(log);
               placeOnSlope(logGroup, cx, cz, memY, 0.65, 1.15, 0.12, 0.45);
               g.add(logGroup);
+              var flies = [];
+              for (var ff = 0; ff < 7; ff++) {
+                var fly = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfff3a3 }));
+                g.add(fly);
+                flies.push({ m: fly, a: ff * 0.9, r: 0.7 + (ff % 3) * 0.4, h: 0.55 + (ff % 2) * 0.55 });
+              }
+              landmarkAnims.push(function (t) {
+                flies.forEach(function (f, i) {
+                  var a = f.a + t * (0.35 + i * 0.06);
+                  f.m.position.set(Math.cos(a) * f.r * 1.2, f.h + Math.sin(t * 1.6 + i) * 0.25, Math.sin(a * 1.3) * f.r * 0.85);
+                  f.m.scale.setScalar(0.3 + Math.max(0, Math.sin(t * 2.6 + i * 2.1)) * 1.1);
+                });
+              });
             } else if (mem.propType === 'moriarty') {
               var adobeGroup = new THREE.Group();
               var adobe = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.25, 1.15), toonMat(0xe2a07a));
@@ -2620,16 +2653,30 @@
               var door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.08), woodMat);
               door.position.set(0, 0.38, 0.59);
               adobeGroup.add(adobe, adobeSkirt, door);
+              var bulbs = [];
               for (var s = -0.7; s <= 0.7; s += 0.35) {
                 var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
                 bulb.position.set(s, 1.22, 0.63);
                 adobeGroup.add(bulb);
+                bulbs.push(bulb);
               }
               placeOnSlope(adobeGroup, cx, cz, memY, 0, -0.45, 0.02, 0.0);
               g.add(adobeGroup);
               var cactus = createCapsule(0.14, 0.72, toonMat(0x4f772d), true, 1.07);
               placeOnSlope(cactus, cx, cz, memY, 1.25, 0.35, 0.42, 0.35);
               g.add(cactus);
+              var weed = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), toonMat(0xb08850, { wireframe: true }));
+              g.add(weed);
+              landmarkAnims.push(function (t) {
+                bulbs.forEach(function (b, i) {
+                  b.material.color.setHex(Math.sin(t * 4.5 - i * 1.1) > 0 ? 0xfff3b0 : 0x9c6a1c);
+                });
+                var ph = (t * 0.16) % 1;
+                var wx = -1.9 + ph * 3.8;
+                weed.position.set(wx, lY(wx, 1.0) + 0.17 + Math.abs(Math.sin(ph * 18)) * 0.12, 1.0);
+                weed.rotation.z = -wx / 0.17;
+                weed.scale.setScalar(fadeEnds(ph, 8));
+              });
             } else if (mem.propType === 'halloween_25') {
               var pMat = toonMat(0xf77f00);
               [[-0.45, 0.25, 0.32], [0.25, 0.2, 0.26], [0.65, 0.18, 0.22]].forEach(function (pk) {
@@ -2649,6 +2696,23 @@
               autGroup.add(autTrunk, autTop);
               placeOnSlope(autGroup, cx, cz, memY, -0.8, -0.65, -0.04, 0.0);
               g.add(autGroup);
+              var leafCols = [0xd62828, 0xf77f00, 0xfcbf49];
+              var leaves = [];
+              for (var lf = 0; lf < 7; lf++) {
+                var leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.1),
+                  new THREE.MeshBasicMaterial({ color: leafCols[lf % 3], side: THREE.DoubleSide }));
+                g.add(leaf);
+                leaves.push(leaf);
+              }
+              var leafTop = lY(-0.8, -0.65) + 1.35;
+              landmarkAnims.push(function (t) {
+                leaves.forEach(function (lv, i) {
+                  var ph = (t * 0.2 + i / 7) % 1;
+                  lv.position.set(-0.8 + Math.sin(ph * 8 + i) * 0.4 + ((i % 3) - 1) * 0.25, leafTop - ph * 1.45, -0.6 + Math.cos(ph * 6 + i) * 0.35);
+                  lv.rotation.set(t * 2 + i, t * 1.5 + i * 2, Math.sin(t * 3 + i));
+                  lv.scale.setScalar(fadeEnds(ph, 12));
+                });
+              });
             } else if (mem.propType === 'halloween_26') {
               var caulGroup = new THREE.Group();
               var caul = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), toonMat(0x242423));
@@ -2666,7 +2730,25 @@
               var ghost = createCapsule(0.22, 0.42, toonMat(0xf8f9fa), false, 1.06);
               var ghostY = placeOnSlope(ghost, cx, cz, memY, 0.85, -0.3, 1.05, 0.0);
               g.add(ghost);
-              animatedProps.push({ mesh: ghost, baseY: ghostY, speed: 2.2, amp: 0.14 });
+              var bubbles = [];
+              for (var bb = 0; bb < 5; bb++) {
+                var bub = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6),
+                  new THREE.MeshBasicMaterial({ color: 0xc77dff, transparent: true, depthWrite: false }));
+                g.add(bub);
+                bubbles.push(bub);
+              }
+              var brewY = lY(0, 0.1) + 0.74;
+              landmarkAnims.push(function (t) {
+                bubbles.forEach(function (bu, i) {
+                  var ph = (t * 0.7 + i / 5) % 1;
+                  bu.position.set(Math.sin(i * 2.3) * 0.18, brewY + ph * 0.6, 0.1 + Math.cos(i * 1.7) * 0.18);
+                  bu.scale.setScalar(0.5 + ph * 0.9);
+                  bu.material.opacity = 0.9 * (1 - ph);
+                });
+                var ga = t * 0.75;
+                ghost.position.set(Math.cos(ga) * 1.0, ghostY + Math.sin(t * 2.2) * 0.14, 0.1 + Math.sin(ga) * 0.9);
+                ghost.rotation.y = -ga;
+              });
             } else if (mem.propType === 'christmas') {
               addPine(g, cx, cz, memY, 0, -0.25, 2.0, true);
               var star = new THREE.Mesh(
@@ -2675,6 +2757,24 @@
               );
               placeOnSlope(star, cx, cz, memY, 0, -0.25, 2.2, 0.0);
               g.add(star);
+              var flakes = [];
+              var flakeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+              for (var fk = 0; fk < 12; fk++) {
+                var flake = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 5), flakeMat);
+                g.add(flake);
+                var fa = fk * 2.399;
+                var fr = 0.4 + (fk % 4) * 0.38;
+                flakes.push({ m: flake, x: Math.cos(fa) * fr, z: Math.sin(fa) * fr * 0.9 });
+              }
+              landmarkAnims.push(function (t) {
+                star.rotation.y = t * 1.6;
+                star.scale.setScalar(1 + Math.sin(t * 3.2) * 0.18);
+                flakes.forEach(function (f, i) {
+                  var ph = (t * 0.22 + i / 12) % 1;
+                  f.m.position.set(f.x + Math.sin(t * 1.3 + i) * 0.12, 2.8 - ph * 2.8, f.z);
+                  f.m.scale.setScalar(fadeEnds(ph, 10));
+                });
+              });
               [[-0.65, 0.45, 0xe63946], [0.55, 0.55, 0x457b9d], [0.1, 0.75, 0xffd166]].forEach(function (bx) {
                 var gift = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.32, 0.36), toonMat(bx[2]));
                 gift.castShadow = true;
@@ -2709,9 +2809,16 @@
               lace.position.y = 0.215;
               ball.add(leather, lace);
               ball.rotation.z = 0.35;
-              var ballY = placeOnSlope(ball, cx, cz, memY, 0, 0.1, 0.75, 0.0);
+              placeOnSlope(ball, cx, cz, memY, 0, 0.1, 0.75, 0.0);
               g.add(ball);
-              animatedProps.push({ mesh: ball, baseY: ballY, speed: 2.2, amp: 0.12 });
+              landmarkAnims.push(function (t) {
+                var k = t * 0.33;
+                var ph = k % 1;
+                var dir = Math.floor(k) % 2 === 0 ? 1 : -1;
+                var bx = dir * (-1.45 + ph * 2.9);
+                ball.position.set(bx, lY(bx, 0.1) + 0.24 + Math.sin(ph * Math.PI) * 1.35, 0.1);
+                ball.rotation.set(0, 0, ph * Math.PI * 4 * dir);
+              });
             } else if (mem.propType === 'concert') {
               var stageGroup = new THREE.Group();
               var stage = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 1.2), toonMat(0x1b1d24));
@@ -2720,6 +2827,7 @@
               var stageSkirt = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.38, 1.22), toonMat(0x14161c));
               stageSkirt.position.y = -0.18;
               stageGroup.add(stage, stageSkirt);
+              var speakers = [];
               [-0.9, 0.9].forEach(function (sx) {
                 var truss = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 6), toonMat(0xadb5bd));
                 truss.position.set(sx, 1.01, -0.4);
@@ -2727,6 +2835,7 @@
                 spk.position.set(sx, 0.64, 0.2);
                 addToonOutline(spk, 1.06);
                 stageGroup.add(truss, spk);
+                speakers.push(spk);
               });
               var bar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.1, 0.1), toonMat(0xadb5bd));
               bar.position.set(0, 1.84, -0.4);
@@ -2737,6 +2846,14 @@
               stageGroup.add(bar, spot1, spot2);
               placeOnSlope(stageGroup, cx, cz, memY, 0, -0.45, 0.02, 0.0);
               g.add(stageGroup);
+              landmarkAnims.push(function (t) {
+                var beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.15)), 10);
+                speakers.forEach(function (sk) { sk.scale.setScalar(1 + beat * 0.14); });
+                spot1.material.color.setHSL((t * 0.12) % 1, 1, 0.55);
+                spot2.material.color.setHSL((t * 0.12 + 0.5) % 1, 1, 0.55);
+                spot1.scale.setScalar(1 + beat * 0.5);
+                spot2.scale.setScalar(1 + (1 - beat) * 0.3);
+              });
             } else if (mem.propType === 'tubing') {
               var river = createConformingPad(cx, cz, memY, 1.38, 0x00b4d8, { sx: 1.35, sz: 0.72, lift: 0.055, rings: 8, segs: 24 });
               g.add(river);
@@ -2753,8 +2870,16 @@
               tube2Wrap.add(tube2);
               var t2Y = placeOnSlope(tube2Wrap, cx, cz, memY, 0.32, -0.05, 0.17, 0.9);
               g.add(tube1Wrap, tube2Wrap);
-              animatedProps.push({ mesh: tube1Wrap, baseY: t1Y, speed: 1.8, amp: 0.04 });
-              animatedProps.push({ mesh: tube2Wrap, baseY: t2Y, speed: 2.1, amp: 0.04 });
+              landmarkAnims.push(function (t) {
+                [tube1Wrap, tube2Wrap].forEach(function (w, i) {
+                  var ph = (t * 0.07 + i * 0.5) % 1;
+                  var tx = -1.35 + ph * 2.7;
+                  var tz = (i ? -0.18 : 0.18) + Math.sin(t * 0.8 + i * 2) * 0.12;
+                  w.position.set(tx, lY(tx, tz) + 0.17 + Math.sin(t * 2 + i) * 0.03, tz);
+                  w.rotation.set(0, t * (i ? 0.5 : -0.4), 0);
+                  w.scale.setScalar(fadeEnds(ph, 10));
+                });
+              });
             } else if (mem.propType === 'reggae') {
               var canopyGroup = new THREE.Group();
               var rCols = [0xe63946, 0xffb703, 0x2a9d8f];
@@ -2773,8 +2898,30 @@
               g.add(canopyGroup);
               var drum = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 0.48, 10), woodMat);
               addToonOutline(drum, 1.07);
-              placeOnSlope(drum, cx, cz, memY, 0.35, 0.55, 0.24, 0.4);
+              var drumY = placeOnSlope(drum, cx, cz, memY, 0.35, 0.55, 0.24, 0.4);
               g.add(drum);
+              var notes = [];
+              [0xe63946, 0xffb703, 0x2a9d8f].forEach(function (nc) {
+                var note = new THREE.Group();
+                var nMat = new THREE.MeshBasicMaterial({ color: nc });
+                var head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), nMat);
+                head.scale.set(1.2, 0.85, 0.85);
+                var stem = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.22, 0.022), nMat);
+                stem.position.set(0.07, 0.11, 0);
+                note.add(head, stem);
+                g.add(note);
+                notes.push(note);
+              });
+              landmarkAnims.push(function (t) {
+                var beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2)), 6);
+                drum.scale.set(1 + beat * 0.12, 1 - beat * 0.1, 1 + beat * 0.12);
+                notes.forEach(function (nt, i) {
+                  var ph = (t * 0.3 + i / 3) % 1;
+                  nt.position.set(0.35 + Math.sin(ph * 6 + i * 2) * 0.35, drumY + 0.35 + ph * 1.4, 0.55 + Math.cos(ph * 4 + i) * 0.15);
+                  nt.rotation.z = Math.sin(t * 3 + i) * 0.35;
+                  nt.scale.setScalar(fadeEnds(ph, 8));
+                });
+              });
             } else if (mem.propType === 'valentines') {
               var arch = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 8, 20, Math.PI), toonMat(0xff4d6d));
               addToonOutline(arch, 1.05);
@@ -2791,7 +2938,26 @@
               var heart = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshBasicMaterial({ color: 0xff4d6d }));
               var heartY = placeOnSlope(heart, cx, cz, memY, 0, 0.25, 1.25, 0.0);
               g.add(heart);
-              animatedProps.push({ mesh: heart, baseY: heartY, speed: 2.3, amp: 0.1 });
+              var minis = [];
+              for (var mh = 0; mh < 5; mh++) {
+                var mini = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0),
+                  new THREE.MeshBasicMaterial({ color: mh % 2 ? 0xff8fab : 0xffb3c6, transparent: true, depthWrite: false }));
+                g.add(mini);
+                minis.push(mini);
+              }
+              var tableTop = lY(0, 0.25) + 0.7;
+              landmarkAnims.push(function (t) {
+                var hb = 1 + 0.28 * Math.pow(Math.max(0, Math.sin(t * 4.6)), 14) + 0.16 * Math.pow(Math.max(0, Math.sin(t * 4.6 - 0.8)), 14);
+                heart.scale.setScalar(hb);
+                heart.rotation.y = t * 1.2;
+                heart.position.y = heartY + Math.sin(t * 2.3) * 0.1;
+                minis.forEach(function (mn, i) {
+                  var ph = (t * 0.32 + i / 5) % 1;
+                  mn.position.set(Math.sin(i * 1.9) * 0.55 + Math.sin(ph * 5 + i) * 0.1, tableTop + ph * 1.5, 0.25 + Math.cos(i * 1.3) * 0.3);
+                  mn.rotation.y = t * 2 + i;
+                  mn.material.opacity = 1 - ph;
+                });
+              });
             } else if (mem.propType === 'flagstaff') {
               addPine(g, cx, cz, memY, -1.1, -0.75, 1.8, true);
               addPine(g, cx, cz, memY, 1.05, -0.8, 1.5, true);
@@ -2807,6 +2973,28 @@
               var bench = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 0.38), woodMat);
               placeOnSlope(bench, cx, cz, memY, 0, 0.65, 0.35, 0.4);
               g.add(bench);
+              var bird = new THREE.Group();
+              var birdMat = toonMat(0x2b2d42);
+              var bBody = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), birdMat);
+              bBody.scale.set(1.6, 0.8, 0.8);
+              bird.add(bBody);
+              var wings = [-1, 1].map(function (side) {
+                var pivot = new THREE.Group();
+                pivot.position.z = side * 0.03;
+                var wing = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.3), birdMat);
+                wing.position.z = side * 0.15;
+                pivot.add(wing);
+                bird.add(pivot);
+                return { p: pivot, side: side };
+              });
+              g.add(bird);
+              landmarkAnims.push(function (t) {
+                var ba = t * 0.55;
+                bird.position.set(Math.cos(ba) * 1.35, 2.7 + Math.sin(t * 1.1) * 0.2, -0.35 + Math.sin(ba) * 0.95);
+                bird.rotation.y = -(ba + Math.PI / 2);
+                var flap = Math.sin(t * 9) * 0.65;
+                wings.forEach(function (w) { w.p.rotation.x = w.side * flap; });
+              });
             }
 
             g.add(createConformingRing(cx, cz, memY, 2.13, 2.25, 0xffd166, 0.6));
@@ -3999,6 +4187,7 @@
             animatedProps.forEach(function (ap, idx) {
               ap.mesh.position.y = ap.baseY + Math.sin(t * ap.speed + idx) * ap.amp;
             });
+            for (var la = 0; la < landmarkAnims.length; la++) landmarkAnims[la](t);
             if (heartSpawned) {
               heartRise = Math.min(1, heartRise + dt * 0.8);
               var ease = 1 - Math.pow(1 - heartRise, 3);
