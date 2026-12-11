@@ -7,7 +7,7 @@
 > - The "Birthday Letter" becomes a love letter.
 > - Pink/heart accents in the HUD and modals are fine, but the locked 3D world specs in section 4 still apply, and the sky stays `#8CE0E8`.
 > **Update 2026-12-10 (user request):** the 8 straight radial walkways were replaced by 12 gently curved paths, one ending at each memory (`PATH_TUNING` in `index.html`). Stones and pebbles are now 2 InstancedMeshes. The deepest meadow valleys were raised slightly and a duplicate sea plane removed, so the animated sea no longer shows through the grass.
-> **Update (user request):** her avatar's hair is now one uniform dark brown (`#2B1B14`), and her outfit is a dark red tank top (`#8B1E2D`, bare arms) with dark blue jeans (`#1F2F57`), replacing the lavender sweater and denim skirt.
+> **Update (user request):** her avatar's hair is now one uniform dark brown (`#2B1B14`), and her outfit is a dark red tank top (`#761A26`, bare arms) with dark blue jeans (`#192747`); skin tone darkened to `#92603F`, replacing the lavender sweater and denim skirt.
 > The sections below are the original handoff and still say "Birthday"; the note above overrides them.
 
 ## 1. Project Overview
