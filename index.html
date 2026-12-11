@@ -6,7 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#8CE0E8" />
-  <title>Birthday Island</title>
+  <meta name="apple-mobile-web-app-title" content="Memory Island" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <title>Memory Island</title>
   <style>
     /* =========================================================================
        1. BASE RESET & MOBILE SAFARI / PWA LOCKDOWN
@@ -384,6 +389,20 @@
       display: none;
     }
 
+    .photo-count {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(42, 31, 45, 0.62);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      pointer-events: none;
+    }
+
     .polaroid-placeholder {
       display: flex;
       flex-direction: column;
@@ -541,7 +560,7 @@
       opacity: 0.8;
     }
 
-    /* Finale Birthday Letter Modal */
+    /* Finale Love Letter Modal */
     .finale-card {
       width: 100%;
       max-width: 360px;
@@ -616,8 +635,8 @@
   <!-- Welcome Overlay -->
   <div id="welcome-overlay">
     <div class="welcome-card">
-      <div class="welcome-badge">🏝️🐾🎂</div>
-      <h1>Birthday Island</h1>
+      <div class="welcome-badge">🏝️🐾💖</div>
+      <h1>Memory Island</h1>
       <p>
         Explore our cozy little island, visit our 12 favorite memories, check out our Year Wrapped, and let <strong>Rex</strong> help sniff out all <strong>5 Golden Bones</strong>!
       </p>
@@ -660,10 +679,11 @@
   <div id="memory-modal" class="modal-backdrop">
     <div class="polaroid-card">
       <div class="polaroid-photo-wrap" id="mem-photo-wrap">
-        <img id="mem-photo-img" alt="Memory Photo" />
+        <img id="mem-photo-img" alt="Memory Photo" decoding="async" />
+        <div class="photo-count" id="mem-photo-count"></div>
         <div class="polaroid-placeholder" id="mem-photo-placeholder">
           <div class="ph-emoji" id="mem-ph-emoji">📸</div>
-          <div class="ph-label">Photo Placeholder Ready</div>
+          <div class="ph-label">A moment to remember 💕</div>
         </div>
       </div>
       <div class="polaroid-date" id="mem-date"></div>
@@ -693,11 +713,11 @@
     </div>
   </div>
 
-  <!-- Finale Birthday Letter Modal -->
+  <!-- Finale Love Letter Modal -->
   <div id="finale-modal" class="modal-backdrop">
     <div class="finale-card">
-      <div style="font-size: 46px; margin-bottom: 8px;">🎂🎉💖</div>
-      <h2 id="finale-title">Happy Birthday!</h2>
+      <div style="font-size: 46px; margin-bottom: 8px;">💖💌✨</div>
+      <h2 id="finale-title">I Love You!</h2>
       <div class="finale-letter" id="finale-letter"></div>
       <button id="close-finale-btn" class="primary-btn">Keep Exploring Island</button>
     </div>
@@ -730,6 +750,7 @@
       }
 
       var cdnUrls = [
+        'vendor/three.r128.min.js',
         'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
         'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
         'https://unpkg.com/three@0.128.0/build/three.min.js'
@@ -930,8 +951,8 @@
               [-18.5, 5.5]
             ],
             finale: {
-              title: 'Happy Birthday! 🎂',
-              letter: "Happy Birthday to my favorite person in the whole world!\n\nBuilding this little island was my way of putting some of my favorite memories with you in one place—from camping up the coast and floating the Salt River to concerts, holidays, and everyday laughs with Rex.\n\nThank you for making every single day brighter, funnier, and sweeter. I can't wait for all the new memories we're going to add to our island this year.\n\nI love you so much! 💖"
+              title: 'I Love You! 💖',
+              letter: "To my favorite person in the whole world 💕\n\nBuilding this little island was my way of putting some of my favorite memories with you in one place—from camping up the coast and floating the Salt River to concerts, holidays, and everyday laughs with Rex.\n\nThank you for making every single day brighter, funnier, and sweeter. I can't wait for all the new memories we're going to add to our island this year.\n\nI love you so much! 💖"
             }
           };
 
@@ -2544,7 +2565,7 @@
           });
 
           /* -------------------------------------------------------------------
-             9. WRAPPED SIGNPOST + 5 GOLDEN BONES + BIRTHDAY CAKE FINALE
+             9. WRAPPED SIGNPOST + 5 GOLDEN BONES + LOVE HEART FINALE
              ------------------------------------------------------------------- */
           var signX = 2.9;
           var signZ = -1.6;
@@ -2604,33 +2625,56 @@
             });
           });
 
-          // 3-Tier Birthday Cake (spawns in center plaza when all 5 bones are found)
-          var cakeGroup = new THREE.Group();
-          cakeGroup.position.set(0, getTerrainHeight(0, -0.4) + 0.06, -0.4);
-          var tier1 = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.15, 0.65, 20), toonMat(0xffcad4));
-          tier1.position.y = 0.35;
-          addToonOutline(tier1, 1.04);
-          var tier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.82, 0.55, 20), toonMat(0xfff0f3));
-          tier2.position.y = 0.92;
-          addToonOutline(tier2, 1.04);
-          var tier3 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.45, 20), toonMat(0xff8fab));
-          tier3.position.y = 1.4;
-          addToonOutline(tier3, 1.05);
-          cakeGroup.add(tier1, tier2, tier3);
-          for (var cIdx = 0; cIdx < 5; cIdx++) {
-            var ca = (cIdx / 5) * Math.PI * 2;
-            var candle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.34, 6), toonMat(0xffffff));
-            candle.position.set(Math.cos(ca) * 0.25, 1.78, Math.sin(ca) * 0.25);
-            var cFlame = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
-            cFlame.position.set(Math.cos(ca) * 0.25, 2.02, Math.sin(ca) * 0.25);
-            cakeGroup.add(candle, cFlame);
-            animatedFlames.push(cFlame);
+          // Glowing Love Heart (rises in the center plaza when all 5 bones are found)
+          function makeHeartGeometry(scale) {
+            var hs = new THREE.Shape();
+            hs.moveTo(5, 5);
+            hs.bezierCurveTo(5, 5, 4, 0, 0, 0);
+            hs.bezierCurveTo(-6, 0, -6, 7, -6, 7);
+            hs.bezierCurveTo(-6, 11, -3, 15.4, 5, 19);
+            hs.bezierCurveTo(12, 15.4, 16, 11, 16, 7);
+            hs.bezierCurveTo(16, 7, 16, 0, 10, 0);
+            hs.bezierCurveTo(7, 0, 5, 5, 5, 5);
+            var geo = new THREE.ExtrudeGeometry(hs, {
+              depth: 3.2, bevelEnabled: true, bevelThickness: 1.4, bevelSize: 1.2, bevelSegments: 3, curveSegments: 18
+            });
+            geo.center();
+            geo.rotateZ(Math.PI);
+            geo.scale(scale, scale, scale);
+            geo.computeVertexNormals();
+            return geo;
           }
-          addGroundRing(cakeGroup, 0xffd166, 2.0);
-          cakeGroup.visible = false;
-          scene.add(cakeGroup);
 
-          var cakeSpawned = false;
+          var heartGroup = new THREE.Group();
+          heartGroup.position.set(0, getTerrainHeight(0, -0.4) + 0.06, -0.4);
+          var heartPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 0.5, 20), toonMat(0xfff0f3));
+          heartPedestal.position.y = 0.25;
+          heartPedestal.castShadow = true;
+          addToonOutline(heartPedestal, 1.05);
+          heartGroup.add(heartPedestal);
+          var heartPivot = new THREE.Group();
+          heartPivot.position.y = 1.75;
+          var heartMesh = new THREE.Mesh(makeHeartGeometry(0.085), toonMat(0xff4d7d, {
+            emissive: 0xff2d6d,
+            emissiveIntensity: 0.22
+          }));
+          heartMesh.castShadow = true;
+          addToonOutline(heartMesh, 1.04);
+          heartPivot.add(heartMesh);
+          heartGroup.add(heartPivot);
+          var miniHearts = [];
+          var miniHeartGeo = makeHeartGeometry(0.028);
+          [0xffb3c6, 0xffffff, 0xff8fab].forEach(function (col, i) {
+            var mh = new THREE.Mesh(miniHeartGeo, toonMat(col, { emissive: col, emissiveIntensity: 0.15 }));
+            addToonOutline(mh, 1.08);
+            heartGroup.add(mh);
+            miniHearts.push({ mesh: mh, phase: (i / 3) * Math.PI * 2 });
+          });
+          addGroundRing(heartGroup, 0xff8fab, 2.0);
+          heartGroup.visible = false;
+          scene.add(heartGroup);
+
+          var heartSpawned = false;
 
           /* -------------------------------------------------------------------
              10. LIGHTWEIGHT 2D CONFETTI EFFECT
@@ -2647,7 +2691,7 @@
           resizeConfetti();
 
           function launchConfetti() {
-            var colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#118ab2', '#c77dff', '#ffffff'];
+            var colors = ['#ff4d6d', '#ff8fab', '#ffb3c6', '#e5383b', '#ffffff', '#ffd166'];
             confettiParticles = [];
             for (var i = 0; i < 120; i++) {
               confettiParticles.push({
@@ -2655,7 +2699,7 @@
                 y: confettiCanvas.height * 0.35,
                 vx: (Math.random() - 0.5) * 10,
                 vy: -Math.random() * 11 - 3,
-                size: 6 + Math.random() * 6,
+                size: 10 + Math.random() * 10,
                 color: colors[i % colors.length],
                 rot: Math.random() * Math.PI,
                 vrot: (Math.random() - 0.5) * 0.25,
@@ -2678,7 +2722,14 @@
               confettiCtx.translate(p.x, p.y);
               confettiCtx.rotate(p.rot);
               confettiCtx.fillStyle = p.color;
-              confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+              var hz = p.size;
+              confettiCtx.beginPath();
+              confettiCtx.moveTo(0, -hz * 0.2);
+              confettiCtx.bezierCurveTo(0, -hz * 0.5, -hz * 0.5, -hz * 0.5, -hz * 0.5, -hz * 0.2);
+              confettiCtx.bezierCurveTo(-hz * 0.5, hz * 0.1, 0, hz * 0.25, 0, hz * 0.5);
+              confettiCtx.bezierCurveTo(0, hz * 0.25, hz * 0.5, hz * 0.1, hz * 0.5, -hz * 0.2);
+              confettiCtx.bezierCurveTo(hz * 0.5, -hz * 0.5, 0, -hz * 0.5, 0, -hz * 0.2);
+              confettiCtx.fill();
               confettiCtx.restore();
               if (p.life <= 0 || p.y > confettiCanvas.height + 20) {
                 confettiParticles.splice(i, 1);
@@ -2791,26 +2842,78 @@
             }
           });
 
+          var galleryPhotos = [];
+          var galleryIndex = 0;
+          function renderGalleryPhoto() {
+            var img = document.getElementById('mem-photo-img');
+            var ph = document.getElementById('mem-photo-placeholder');
+            var countEl = document.getElementById('mem-photo-count');
+            if (!galleryPhotos.length) {
+              img.removeAttribute('src');
+              img.style.display = 'none';
+              ph.style.display = 'flex';
+              countEl.style.display = 'none';
+              return;
+            }
+            img.src = galleryPhotos[galleryIndex];
+            img.style.display = 'block';
+            ph.style.display = 'none';
+            countEl.textContent = (galleryIndex + 1) + ' / ' + galleryPhotos.length + (galleryPhotos.length > 1 ? '  ‹ swipe ›' : '');
+            countEl.style.display = galleryPhotos.length > 1 ? 'block' : 'none';
+            if (galleryIndex + 1 < galleryPhotos.length) {
+              var pre = new Image();
+              pre.src = galleryPhotos[galleryIndex + 1];
+            }
+          }
+          function stepGallery(dir) {
+            if (galleryPhotos.length < 2) return;
+            galleryIndex = (galleryIndex + dir + galleryPhotos.length) % galleryPhotos.length;
+            sfx.tap();
+            renderGalleryPhoto();
+          }
+          (function () {
+            var wrapEl = document.getElementById('mem-photo-wrap');
+            var gStartX = null;
+            wrapEl.addEventListener('touchstart', function (e) { gStartX = e.touches[0].clientX; }, { passive: true });
+            wrapEl.addEventListener('touchend', function (e) {
+              if (gStartX === null) return;
+              var dx = e.changedTouches[0].clientX - gStartX;
+              gStartX = null;
+              if (Math.abs(dx) > 35) {
+                e.preventDefault();
+                stepGallery(dx < 0 ? 1 : -1);
+              }
+            });
+            wrapEl.addEventListener('click', function (e) {
+              var rect = wrapEl.getBoundingClientRect();
+              stepGallery(e.clientX - rect.left < rect.width * 0.35 ? -1 : 1);
+            });
+          })();
+
+          // Photos dropped in by tools/optimize_photos.py are listed in assets/photos/photos.json
+          try {
+            fetch('assets/photos/photos.json', { cache: 'no-cache' }).then(function (r) {
+              return r.ok ? r.json() : null;
+            }).then(function (map) {
+              if (!map) return;
+              CONTENT.memories.forEach(function (mem) {
+                if ((!mem.photos || !mem.photos.length) && map[mem.id] && map[mem.id].length) mem.photos = map[mem.id];
+              });
+            }).catch(function () {});
+          } catch (err) {}
+
           function openMemoryModal(target) {
             var mem = target.data;
             modalOpen = true;
             resetJoystick();
             sfx.tap();
 
-            var img = document.getElementById('mem-photo-img');
-            var ph = document.getElementById('mem-photo-placeholder');
             var wrap = document.getElementById('mem-photo-wrap');
             wrap.style.background = mem.bg;
-
-            if (mem.imageUrl) {
-              img.src = mem.imageUrl;
-              img.style.display = 'block';
-              ph.style.display = 'none';
-            } else {
-              img.style.display = 'none';
-              ph.style.display = 'flex';
-              document.getElementById('mem-ph-emoji').textContent = mem.emoji;
-            }
+            galleryPhotos = (mem.photos && mem.photos.length) ? mem.photos : (mem.imageUrl ? [mem.imageUrl] : []);
+            galleryIndex = 0;
+            document.getElementById('mem-ph-emoji').textContent = mem.emoji;
+            renderGalleryPhoto();
 
             document.getElementById('mem-date').textContent = mem.date;
             document.getElementById('mem-title').textContent = mem.title;
@@ -2818,18 +2921,25 @@
             document.getElementById('memory-modal').classList.add('open');
 
             if (!visitedMemories[mem.id]) {
-              visitedMemories[mem.id] = true;
-              var count = Object.keys(visitedMemories).length;
-              document.getElementById('memory-counter').textContent = '📸 ' + count + ' / ' + CONTENT.memories.length;
-              if (target.indicator && target.group) {
-                var pos = target.indicator.position.clone();
-                target.group.remove(target.indicator);
-                var newInd = createPolaroidSprite(true);
-                newInd.position.copy(pos);
-                target.group.add(newInd);
-                target.indicator = newInd;
-                animatedProps.push({ mesh: newInd, baseY: 2.55, speed: 2.4, amp: 0.12 });
-              }
+              markMemoryVisited(target);
+              saveProgress();
+            }
+          }
+
+          function markMemoryVisited(target) {
+            visitedMemories[target.id] = true;
+            var count = Object.keys(visitedMemories).length;
+            document.getElementById('memory-counter').textContent = '📸 ' + count + ' / ' + CONTENT.memories.length;
+            if (target.indicator && target.group) {
+              var oldInd = target.indicator;
+              var newInd = createPolaroidSprite(true);
+              newInd.position.copy(oldInd.position);
+              target.group.remove(oldInd);
+              target.group.add(newInd);
+              target.indicator = newInd;
+              animatedProps.forEach(function (ap) {
+                if (ap.mesh === oldInd) ap.mesh = newInd;
+              });
             }
           }
 
@@ -2937,7 +3047,7 @@
           function triggerInteraction(target) {
             if (target.type === 'memory') openMemoryModal(target);
             else if (target.type === 'wrapped') openWrappedModal();
-            else if (target.type === 'cake') openFinaleModal();
+            else if (target.type === 'heart') openFinaleModal();
           }
 
           /* -------------------------------------------------------------------
@@ -2962,6 +3072,55 @@
           var walkPhase = 0;
           var rexPhase = 0;
           var camTarget = new THREE.Vector3();
+
+          var heartRise = 0;
+          var PROGRESS_KEY = 'memory-island-progress-v1';
+
+          function spawnHeart() {
+            if (heartSpawned) return;
+            heartSpawned = true;
+            heartGroup.visible = true;
+            interactiveObjects.push({
+              type: 'heart',
+              id: 'love_heart',
+              position: heartGroup.position.clone(),
+              label: '💌 Read Your Love Letter'
+            });
+          }
+
+          function collectBone(bm) {
+            if (bm.collected) return;
+            bm.collected = true;
+            bm.mesh.visible = false;
+            collectedBones++;
+            document.getElementById('bone-counter').textContent = '🦴 ' + collectedBones + ' / ' + CONTENT.bones.length;
+            if (collectedBones >= CONTENT.bones.length) spawnHeart();
+          }
+
+          function saveProgress() {
+            try {
+              localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+                visited: Object.keys(visitedMemories),
+                bones: boneMeshes.filter(function (b) { return b.collected; }).map(function (b) { return b.id; })
+              }));
+            } catch (err) {}
+          }
+
+          (function restoreProgress() {
+            var saved = null;
+            try { saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (err) {}
+            if (!saved) return;
+            (saved.visited || []).forEach(function (id) {
+              for (var i = 0; i < interactiveObjects.length; i++) {
+                var io = interactiveObjects[i];
+                if (io.type === 'memory' && io.id === id && !visitedMemories[id]) markMemoryVisited(io);
+              }
+            });
+            (saved.bones || []).forEach(function (id) {
+              if (boneMeshes[id]) collectBone(boneMeshes[id]);
+            });
+            if (heartSpawned) heartRise = 1;
+          })();
 
           function animate() {
             requestAnimationFrame(animate);
@@ -3051,22 +3210,12 @@
                 player.group.position.z - bm.pos.z
               );
               if (distToBone < 1.35) {
-                bm.collected = true;
-                bm.mesh.visible = false;
-                collectedBones++;
+                collectBone(bm);
                 sfx.bone();
-                document.getElementById('bone-counter').textContent = '🦴 ' + collectedBones + ' / ' + CONTENT.bones.length;
+                saveProgress();
 
-                if (collectedBones >= CONTENT.bones.length && !cakeSpawned) {
-                  cakeSpawned = true;
-                  cakeGroup.visible = true;
-                  interactiveObjects.push({
-                    type: 'cake',
-                    id: 'birthday_cake',
-                    position: cakeGroup.position.clone(),
-                    label: '🎂 Open Birthday Cake!'
-                  });
-                  showToast('🎂 All 5 bones found! Check the center plaza!');
+                if (heartSpawned) {
+                  showToast('💖 All 5 bones found! Something special is waiting in the center plaza!');
                 } else {
                   showToast('🦴 Rex found a Golden Bone! (' + collectedBones + '/' + CONTENT.bones.length + ')');
                 }
@@ -3134,6 +3283,21 @@
             animatedProps.forEach(function (ap, idx) {
               ap.mesh.position.y = ap.baseY + Math.sin(t * ap.speed + idx) * ap.amp;
             });
+            if (heartSpawned) {
+              heartRise = Math.min(1, heartRise + dt * 0.8);
+              var ease = 1 - Math.pow(1 - heartRise, 3);
+              heartPivot.scale.setScalar(Math.max(0.001, ease));
+              heartPivot.position.y = 1.0 + ease * 0.75 + Math.sin(t * 2) * 0.1;
+              heartPivot.rotation.y = Math.sin(t * 0.9) * 0.55;
+              var pulse = 1 + Math.max(0, Math.sin(t * 5.2)) * 0.06;
+              heartMesh.scale.setScalar(pulse);
+              miniHearts.forEach(function (mh) {
+                var a = t * 1.1 + mh.phase;
+                mh.mesh.position.set(Math.cos(a) * 1.25, 1.55 + Math.sin(t * 2.4 + mh.phase) * 0.3, Math.sin(a) * 1.25);
+                mh.mesh.rotation.y = -a;
+                mh.mesh.scale.setScalar(Math.max(0.001, ease));
+              });
+            }
 
             // Smooth 3/4 overhead camera follow
             camTarget.set(
@@ -3148,12 +3312,36 @@
             updateConfetti();
           }
 
+          // Test hook (only with ?debug in the URL): lets automated checks teleport and trigger things
+          if (/[?&]debug\b/.test(location.search)) {
+            window.__mi = {
+              player: player,
+              rex: rex,
+              interactiveObjects: interactiveObjects,
+              boneMeshes: boneMeshes,
+              trigger: triggerInteraction,
+              state: function () {
+                return { modalOpen: modalOpen, visited: Object.keys(visitedMemories).length, bones: collectedBones, heart: heartSpawned, active: activeTarget && activeTarget.id };
+              },
+              info: function () { return renderer.info.render; }
+            };
+          }
+
           animate();
         } catch (err) {
           showError(err && err.message ? err.message : 'Unexpected 3D initialization error.');
         }
       }
     })();
+  </script>
+
+  <!-- Offline caching for the installed Home Screen app (HTTPS or localhost only) -->
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>

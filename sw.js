@@ -1,5 +1,5 @@
 /* Memory Island service worker.
- * - index.html: network-first (updates show up right away), cached copy if offline.
+ * - index.html + JSON (manifest, photo list): network-first, cached copy if offline.
  * - Shell assets (icons, manifest, vendored three.js): precached, cache-first.
  * - Photos: cached the first time a memory is opened, cache-first afterwards.
  * Bump VERSION whenever shell assets change so old caches are dropped.
@@ -35,7 +35,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // let CDN fallbacks behave normally
 
-  var isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  var isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('.json');
   if (isPage) {
     e.respondWith(
       fetch(req).then(function (res) {
