@@ -2042,8 +2042,8 @@
             var glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
             // Petite compact body (Animal Crossing chibi proportions)
-            var torso = createCapsule(0.24, 0.34, topMat, true, 1.07);
-            torso.position.y = 0.68;
+            var torso = createCapsule(0.24, 0.2, topMat, true, 1.07);
+            torso.position.y = 0.63;
             group.add(torso);
 
             var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.25, 0.24, 12), jeansMat);
@@ -2054,7 +2054,7 @@
 
             // Short arms
             var leftArm = new THREE.Group();
-            leftArm.position.set(-0.3, 0.82, 0);
+            leftArm.position.set(-0.3, 0.74, 0);
             var laMesh = createCapsule(0.075, 0.22, skinMat, true, 1.08);
             laMesh.position.y = -0.14;
             var lHand = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), skinMat);
@@ -2063,7 +2063,7 @@
             group.add(leftArm);
 
             var rightArm = new THREE.Group();
-            rightArm.position.set(0.3, 0.82, 0);
+            rightArm.position.set(0.3, 0.74, 0);
             var raMesh = createCapsule(0.075, 0.22, skinMat, true, 1.08);
             raMesh.position.y = -0.14;
             var rHand = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), skinMat);
@@ -2089,7 +2089,7 @@
 
             // Larger Chibi Head (~52% of height)
             var headGroup = new THREE.Group();
-            headGroup.position.y = 1.44;
+            headGroup.position.y = 1.32;
             var head = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 16), skinMat);
             head.castShadow = true;
             addToonOutline(head, 1.045);
