@@ -347,6 +347,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      height: var(--app-h, 100%);
       z-index: 70;
       display: none;
       align-items: center;
@@ -598,6 +599,158 @@
       0% { transform: scale(0.88); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
+    /* =========================================================================
+       RELATIONSHIP WRAPPED (story-style, full screen)
+       ========================================================================= */
+    #wrapped-modal.wr-modal {
+      padding: 0;
+      background: #000;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .wr-stage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--app-h, 100%);
+      overflow: hidden;
+      background: #111;
+      color: #fff;
+      font-family: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      touch-action: none;
+    }
+    .wr-stage.wr-shake { animation: wrShake 0.55s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes wrShake {
+      10%, 90% { transform: translate(-2px, 1px); }
+      20%, 80% { transform: translate(5px, -3px); }
+      30%, 50%, 70% { transform: translate(-9px, 4px); }
+      40%, 60% { transform: translate(9px, -4px); }
+    }
+    .wr-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+      padding: calc(env(safe-area-inset-top, 12px) + 8px) 12px 0;
+      pointer-events: none;
+    }
+    .wr-bars { display: flex; gap: 4px; }
+    .wr-bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+    .wr-bar i { display: block; height: 100%; width: 0; background: #fff; }
+    .wr-bar.done i { width: 100%; }
+    .wr-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; font-weight: 800; font-size: 13px; letter-spacing: .03em; opacity: .92;
+      text-shadow: 0 1px 6px rgba(0,0,0,.35);
+    }
+    .wr-close {
+      pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: rgba(0,0,0,.28); color: #fff; font-size: 26px; line-height: 38px; cursor: pointer;
+    }
+    .wr-slides { position: absolute; inset: 0; }
+    .wr-slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; text-align: center;
+      padding: calc(env(safe-area-inset-top, 12px) + 72px) 24px calc(env(safe-area-inset-bottom, 16px) + 56px);
+      overflow: hidden;
+    }
+    .wr-hint {
+      position: absolute; left: 0; right: 0; z-index: 20; text-align: center; pointer-events: none;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+      font-size: 13px; font-weight: 800; opacity: 0; transition: opacity .4s; text-shadow: 0 1px 6px rgba(0,0,0,.4);
+    }
+    .wr-hint.show { opacity: .8; }
+    .wr-kinetic { display: flex; flex-direction: column; align-items: center; line-height: .92; }
+    .wr-kw { font-size: clamp(38px, 13vw, 64px); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; }
+    .wr-sub { font-size: 17px; font-weight: 700; line-height: 1.45; max-width: 330px; opacity: .95; }
+    .wr-sub.small { font-size: 14px; opacity: .85; }
+    .wr-since { font-size: 13px; font-weight: 700; opacity: .9; letter-spacing: .02em; }
+
+    /* odometer */
+    .wr-odo-list { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 360px; }
+    .wr-odo-row { background: rgba(255,255,255,.14); border-radius: 18px; padding: 10px 12px; }
+    .wr-odo-row.live { background: rgba(255,255,255,.24); box-shadow: 0 0 0 2px rgba(255,255,255,.45) inset; }
+    .wr-odo-line { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .wr-odo { display: inline-flex; font-size: clamp(30px, 10vw, 44px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+    .wr-odo-row.live .wr-odo { font-size: clamp(32px, 10.5vw, 48px); }
+    .wr-odo-d { display: inline-block; height: 1em; overflow: hidden; }
+    .wr-odo-col { display: flex; flex-direction: column; transform: translateY(0); }
+    .wr-odo-col span { display: block; height: 1em; line-height: 1em; }
+    .wr-odo-sep { display: inline-block; line-height: 1em; }
+    .wr-odo-word { font-size: 18px; font-weight: 800; opacity: .95; }
+    .wr-odo-label { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .85; margin-top: 2px; }
+
+    /* notifications */
+    .wr-notifs { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 370px; }
+    .wr-notif {
+      display: flex; gap: 11px; align-items: center; text-align: left;
+      background: rgba(255,255,255,.88); color: #1c1c1e; border-radius: 20px; padding: 11px 13px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.3);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    .wr-notif-icon {
+      flex: 0 0 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    .wr-notif-body { flex: 1; min-width: 0; }
+    .wr-notif-top { display: flex; justify-content: space-between; font-size: 14px; }
+    .wr-notif-name { font-weight: 800; }
+    .wr-notif-time { opacity: .5; font-size: 12px; }
+    .wr-notif-msg { font-size: 13.5px; line-height: 1.3; opacity: .85; margin-top: 2px; }
+
+    /* games split screen */
+    .wr-slide.wr-split { padding: 0; gap: 0; justify-content: stretch; }
+    .wr-half { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; perspective: 900px; }
+    .wr-half.cozy { background: linear-gradient(160deg, #a0e9ff 0%, #cdb4db 55%, #ffc8dd 100%); color: #3d2c4e; padding-top: calc(env(safe-area-inset-top, 12px) + 56px); }
+    .wr-half.bold { background: radial-gradient(circle at 50% 40%, #5b2bd8 0%, #1d0b4f 60%, #07021a 100%); color: #fff; padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 30px); }
+    .wr-bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); box-shadow: inset -4px -4px 10px rgba(255,255,255,.6); animation: wrBubble 4s ease-in-out infinite; }
+    @keyframes wrBubble { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-18px) scale(1.08); } }
+    .wr-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .wr-flip { width: min(78%, 300px); height: min(74%, 210px); cursor: pointer; }
+    .wr-flip-inner { position: relative; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.3,1.3,.5,1); transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+    .wr-flip.flipped .wr-flip-inner { transform: rotateY(180deg); }
+    .wr-face {
+      position: absolute; inset: 0; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 14px; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    }
+    .cozy .wr-face { background: rgba(255,255,255,.75); border: 3px solid #fff; box-shadow: 0 12px 30px rgba(120,80,160,.3); }
+    .bold .wr-face { background: rgba(10,4,40,.6); border: 3px solid #7cf3ff; box-shadow: 0 0 24px rgba(124,243,255,.55); }
+    .wr-face.back { transform: rotateY(180deg); }
+    /* swap faces at the halfway point of the flip (backface-visibility alone is unreliable in iOS WebKit) */
+    .wr-face { transition: opacity 0s linear .17s; }
+    .wr-face.back, .wr-flip.flipped .wr-face.front { opacity: 0; }
+    .wr-flip.flipped .wr-face.back { opacity: 1; }
+    .wr-game-emoji { font-size: 46px; line-height: 1; }
+    .wr-game-name { font-size: 30px; font-weight: 900; letter-spacing: -.01em; }
+    .bold .wr-game-name { text-transform: uppercase; font-style: italic; letter-spacing: .02em; text-shadow: 0 0 12px #7cf3ff; }
+    .wr-game-tag { font-size: 13px; font-weight: 800; opacity: .75; text-transform: uppercase; letter-spacing: .08em; }
+    .wr-game-back { font-size: 17px; font-weight: 800; line-height: 1.4; }
+    .wr-split-badge {
+      position: absolute; left: 50%; top: 50%; z-index: 3; white-space: nowrap;
+      background: #ffe066; color: #2a1f2d; font-weight: 900; font-size: 16px; letter-spacing: .06em;
+      padding: 9px 16px; border-radius: 999px; border: 3px solid #2a1f2d; box-shadow: 0 4px 0 #2a1f2d;
+    }
+    .wr-flip-tip { position: absolute; bottom: calc(env(safe-area-inset-bottom, 16px) + 44px); left: 0; right: 0; font-size: 12px; font-weight: 800; color: #fff; opacity: 0; text-transform: uppercase; letter-spacing: .1em; }
+
+    /* artists */
+    .wr-sleeves { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
+    .wr-sleeve-row { position: relative; display: flex; align-items: center; gap: 14px; height: 62px; }
+    .wr-sleeve { position: relative; z-index: 2; flex: 0 0 62px; height: 62px; border-radius: 6px; display: flex; align-items: flex-end; justify-content: flex-start; padding: 5px; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+    .wr-sleeve-rank { font-weight: 900; font-size: 15px; }
+    .wr-disc {
+      position: absolute; left: 4px; top: 4px; z-index: 1; width: 54px; height: 54px; border-radius: 50%;
+      background: radial-gradient(circle, #ff4d7d 0 16%, #111 17% 30%, #262626 31% 33%, #111 34% 46%, #262626 47% 49%, #111 50%);
+      box-shadow: 0 0 0 1px #333;
+    }
+    .wr-sleeve-name { position: relative; z-index: 2; margin-left: 30px; font-size: 21px; font-weight: 800; text-align: left; }
+    .wr-tease { font-size: 17px; font-weight: 800; opacity: 0; color: #ffb3c6; }
+    .wr-number-one {
+      font-size: clamp(54px, 19vw, 88px); font-weight: 900; letter-spacing: -.02em; line-height: 1;
+      color: #ffe066; text-shadow: 0 0 22px rgba(255,77,125,.8), 0 6px 0 #c9184a;
+    }
+
+    /* closing */
+    .wr-close-stat { font-size: clamp(90px, 32vw, 140px); font-weight: 900; line-height: 1; text-shadow: 0 8px 0 rgba(0,0,0,.15); }
+    .wr-close-label { font-size: 28px; font-weight: 900; }
   </style>
 </head>
 <body>
@@ -697,23 +850,18 @@
     </div>
   </div>
 
-  <!-- Wrapped Deck Modal -->
-  <div id="wrapped-modal" class="modal-backdrop">
-    <div class="wrapped-card" id="wrapped-card">
-      <div>
-        <div class="wrapped-bars" id="wrapped-bars"></div>
-        <div class="wrapped-header">
-          <span>✨ Our Year Wrapped</span>
-          <button id="close-wrapped-btn" class="wrapped-close" aria-label="Close">×</button>
+  <!-- Relationship Wrapped (full-screen story deck) -->
+  <div id="wrapped-modal" class="modal-backdrop wr-modal">
+    <div class="wr-stage" id="wr-stage">
+      <div class="wr-slides" id="wr-slides"></div>
+      <div class="wr-top">
+        <div class="wr-bars" id="wr-bars"></div>
+        <div class="wr-head">
+          <span>💖 Our Relationship Wrapped</span>
+          <button id="close-wrapped-btn" class="wr-close" aria-label="Close">×</button>
         </div>
       </div>
-      <div class="wrapped-body">
-        <div class="wrapped-emoji" id="wrapped-emoji">✨</div>
-        <div class="wrapped-stat" id="wrapped-stat"></div>
-        <div class="wrapped-label" id="wrapped-label"></div>
-        <div class="wrapped-sub" id="wrapped-sub"></div>
-      </div>
-      <div class="wrapped-footer">Tap right or swipe to continue · Tap left to go back</div>
+      <div class="wr-hint" id="wr-hint">tap to continue ›</div>
     </div>
   </div>
 
@@ -917,36 +1065,38 @@
                 propType: 'flagstaff'
               }
             ],
-            wrapped: [
-              {
-                emoji: '🗺️',
-                stat: '12+',
-                label: 'Unforgettable Adventures',
-                sub: 'From Big Sur cliffs and the Mogollon Rim to Salt River floats and neon concert nights.',
-                bg: 'linear-gradient(155deg, #ff6b9d, #c44569)'
+            wrapped: {
+              introSub: 'July 15, 2025 → today 💖',
+              time: {
+                // Arizona time (no daylight saving): midday July 15, 2025
+                start: '2025-07-15T12:00:00-07:00',
+                sinceLabel: 'Since midday, July 15, 2025',
+                months: 16,
+                days: 26,
+                totalDays: 514,
+                minutes: 740160,
+                seconds: 44409600
               },
-              {
-                emoji: '🐾',
-                stat: '100%',
-                label: 'Certified Rex Approval',
-                sub: 'Rex officially rated this year 10/10 belly rubs, zoomies, and golden bone sniffs.',
-                bg: 'linear-gradient(155deg, #6c5ce7, #a29bfe)'
-              },
-              {
-                emoji: '🚗',
-                stat: '∞',
-                label: 'Road Trip Miles & Playlists',
-                sub: 'Windows down, snacks in the center console, and singing every single song at full volume.',
-                bg: 'linear-gradient(155deg, #00b894, #00cec9)'
-              },
-              {
-                emoji: '💖',
+              apps: [
+                { name: 'Fetch', icon: '🧾', color: '#ff8a1f', msg: 'Another receipt scanned. Points secured 🤑' },
+                { name: "Sam's (cafe)", icon: '☕', color: '#8b5a3c', msg: 'Your usual order is ready for pickup' },
+                { name: 'YouTube', icon: '▶️', color: '#ff2d2d', msg: 'A new video from a channel you both love' },
+                { name: 'Hulu', icon: '📺', color: '#1ce783', msg: 'Next episode starts in 5… 4… 3…' },
+                { name: 'TikTok', icon: '🎵', color: '#111111', msg: 'sent you a TikTok 😂' }
+              ],
+              appsCaption: 'Our most-used apps, together 📱',
+              games: [
+                { name: 'Adopt Me', emoji: '🐶🏡', tagline: 'the cozy one', back: 'Raising the cutest pets on the server together 🐾' },
+                { name: 'Fortnite', emoji: '🪂⚡', tagline: 'the sweaty one', back: 'Drop in, squad up, and somehow always end up in the storm 🌪️' }
+              ],
+              artists: ['Marvin Gaye', 'Jeff Buckley', 'Sade', 'Miguel', 'GUNNA!!!'],
+              closing: {
                 stat: '#1',
-                label: 'My Favorite Person',
+                label: 'My Favorite Person 💖',
                 sub: 'No matter where we go next, every trip is better just because I get to do it with you.',
-                bg: 'linear-gradient(155deg, #fd79a8, #e84393)'
+                next: 'Now go find all 5 Golden Bones with Rex 🦴'
               }
-            ],
+            },
             bones: [
               [-13.5, -18.5],
               [15.5, -18.0],
@@ -1046,6 +1196,13 @@
           renderer.setClearColor(0x8ce0e8, 1);
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
           renderer.setSize(vp.w, vp.h);
+          (function () {
+            var px = vp.h + 'px';
+            document.documentElement.style.setProperty('--app-h', px);
+            document.documentElement.style.height = px;
+            document.body.style.height = px;
+            container.style.height = px;
+          })();
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           container.appendChild(renderer.domElement);
@@ -3020,38 +3177,424 @@
             modalOpen = false;
           });
 
-          var wrappedIndex = 0;
-          function renderWrappedSlide() {
-            var slide = CONTENT.wrapped[wrappedIndex];
-            var card = document.getElementById('wrapped-card');
-            card.style.background = slide.bg;
-            document.getElementById('wrapped-emoji').textContent = slide.emoji;
-            document.getElementById('wrapped-stat').textContent = slide.stat;
-            document.getElementById('wrapped-label').textContent = slide.label;
-            document.getElementById('wrapped-sub').textContent = slide.sub;
+          /* -------------------------------------------------------------------
+             RELATIONSHIP WRAPPED (story-style animated deck)
+             ------------------------------------------------------------------- */
+          var WR = {
+            idx: 0, busy: false, timers: [], intervals: [], current: null,
+            stage: document.getElementById('wr-stage'),
+            host: document.getElementById('wr-slides'),
+            bars: document.getElementById('wr-bars'),
+            hint: document.getElementById('wr-hint')
+          };
+          var W = CONTENT.wrapped;
 
-            var bars = document.getElementById('wrapped-bars');
-            bars.innerHTML = '';
-            CONTENT.wrapped.forEach(function (_, idx) {
-              var b = document.createElement('div');
-              b.className = 'wrapped-bar' + (idx <= wrappedIndex ? ' active' : '');
-              b.innerHTML = '<div class="wrapped-bar-fill"></div>';
-              bars.appendChild(b);
+          function wrLater(fn, ms) { WR.timers.push(setTimeout(fn, ms)); }
+          function wrEvery(fn, ms) { WR.intervals.push(setInterval(fn, ms)); }
+          function wrClearTimers() {
+            WR.timers.forEach(clearTimeout); WR.intervals.forEach(clearInterval);
+            WR.timers = []; WR.intervals = [];
+          }
+          function el(tag, cls, html) {
+            var e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (html != null) e.textContent = html;
+            return e;
+          }
+          function anim(node, frames, dur, delay, easing) {
+            if (!node.animate) return null;
+            return node.animate(frames, { duration: dur, delay: delay || 0, easing: easing || 'cubic-bezier(.2,.9,.3,1)', fill: 'both' });
+          }
+          var SPRING = 'cubic-bezier(.18,1.45,.4,1)';
+
+          // Oversized words that slide in from alternating sides, then snap into place
+          function kinetic(parent, words, delay) {
+            var wrap = el('div', 'wr-kinetic');
+            words.forEach(function (w, i) {
+              var span = el('div', 'wr-kw' + (w.small ? ' small' : ''), w.t);
+              if (w.color) span.style.color = w.color;
+              wrap.appendChild(span);
+              var fromX = (i % 2 === 0 ? -1 : 1) * 120;
+              anim(span, [
+                { transform: 'translateX(' + fromX + 'vw) skewX(' + (-fromX / 8) + 'deg)', opacity: 0 },
+                { transform: 'translateX(' + (-fromX / 25) + 'vw) skewX(' + (fromX / 30) + 'deg)', opacity: 1, offset: 0.72 },
+                { transform: 'none', opacity: 1 }
+              ], 620, (delay || 0) + i * 150);
             });
+            parent.appendChild(wrap);
+            return wrap;
+          }
+
+          // Rolling odometer: each digit is a column of 0-9 (x3) that spins with a spring stop
+          function odometer(parent, text, dur) {
+            var box = el('span', 'wr-odo');
+            var cols = [];
+            text.split('').forEach(function (ch) {
+              if (/[0-9]/.test(ch)) {
+                var d = el('span', 'wr-odo-d');
+                var col = el('span', 'wr-odo-col');
+                for (var k = 0; k < 30; k++) col.appendChild(el('span', null, String(k % 10)));
+                d.appendChild(col);
+                box.appendChild(d);
+                cols.push(col);
+              } else {
+                box.appendChild(el('span', 'wr-odo-sep', ch));
+              }
+            });
+            parent.appendChild(box);
+            function setTo(str, ms, stagger) {
+              var digits = str.replace(/[^0-9]/g, '');
+              cols.forEach(function (col, i) {
+                col.style.transition = 'transform ' + (ms + i * stagger) + 'ms ' + SPRING;
+                col.style.transform = 'translateY(-' + (20 + Number(digits[i] || 0)) + 'em)';
+              });
+            }
+            return {
+              spin: function () { setTo(text, dur || 1200, 70); },
+              set: function (str) { setTo(str, 380, 0); },
+              box: box
+            };
+          }
+
+          function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+          var WR_SLIDES = [
+            { // 0. Intro
+              bg: 'linear-gradient(160deg, #ff6b9d 0%, #c44569 55%, #6a2c70 100%)', exit: 'circle',
+              build: function (s) {
+                kinetic(s, [{ t: 'OUR' }, { t: 'RELATIONSHIP' }, { t: 'WRAPPED', color: '#ffe066' }], 100);
+                var sub = el('div', 'wr-sub', W.introSub);
+                s.appendChild(sub);
+                anim(sub, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 500, 800);
+                return 1400;
+              }
+            },
+            { // 1. Time together: odometer count-up + live ticking seconds
+              bg: 'linear-gradient(165deg, #ff8a5b 0%, #ff5e8a 60%, #d63384 100%)', exit: 'zoom',
+              build: function (s) {
+                kinetic(s, [{ t: 'TIME' }, { t: 'TOGETHER' }], 0);
+                var since = el('div', 'wr-since', W.time.sinceLabel);
+                s.appendChild(since);
+                anim(since, [{ opacity: 0 }, { opacity: 0.9 }], 400, 500);
+                var list = el('div', 'wr-odo-list');
+                s.appendChild(list);
+                var rows = [];
+                function row(parts, label, live) {
+                  var r = el('div', 'wr-odo-row' + (live ? ' live' : ''));
+                  var line = el('div', 'wr-odo-line');
+                  var odos = [];
+                  parts.forEach(function (p) {
+                    if (p.num != null) odos.push(odometer(line, p.num, p.dur));
+                    else line.appendChild(el('span', 'wr-odo-word', p.word));
+                  });
+                  r.appendChild(line);
+                  r.appendChild(el('div', 'wr-odo-label', label));
+                  r.style.opacity = '0';
+                  list.appendChild(r);
+                  rows.push({ r: r, odos: odos });
+                  return odos;
+                }
+                row([{ num: String(W.time.months) }, { word: 'months &' }, { num: String(W.time.days) }, { word: 'days' }], 'together');
+                row([{ num: fmt(W.time.totalDays) }], 'days');
+                row([{ num: fmt(W.time.minutes) }], 'minutes');
+                var secOdo = row([{ num: fmt(W.time.seconds), dur: 1500 }], 'seconds… and still counting ⏱️', true)[0];
+                rows.forEach(function (rw, i) {
+                  wrLater(function () {
+                    anim(rw.r, [{ opacity: 0, transform: 'translateY(26px) scale(.92)' }, { opacity: 1, transform: 'none' }], 520, 0, SPRING);
+                    rw.odos.forEach(function (o) { o.spin(); });
+                    playTone(420 + i * 120, 0.12, 'triangle', 0.06, 0);
+                  }, 750 + i * 1050);
+                });
+                // live ticking once the count-up lands
+                wrLater(function () {
+                  var live = Math.floor((Date.now() - Date.parse(W.time.start)) / 1000);
+                  var base = Math.max(W.time.seconds, live);
+                  var t0 = Date.now();
+                  function tick() {
+                    secOdo.set(fmt(base + Math.floor((Date.now() - t0) / 1000)));
+                  }
+                  tick();
+                  wrEvery(tick, 1000);
+                }, 750 + 3 * 1050 + 1700);
+                return 750 + 3 * 1050 + 1800;
+              }
+            },
+            { // 2. Most used apps: notifications dropping in
+              bg: 'linear-gradient(170deg, #1b1446 0%, #3b1c7a 60%, #5b21b6 100%)', exit: 'swipeUp',
+              build: function (s) {
+                kinetic(s, [{ t: 'YOUR TOP' }, { t: 'APPS', color: '#7cf3ff' }], 0);
+                var stack = el('div', 'wr-notifs');
+                s.appendChild(stack);
+                W.apps.forEach(function (app, i) {
+                  var n = el('div', 'wr-notif');
+                  var icon = el('div', 'wr-notif-icon', app.icon);
+                  icon.style.background = app.color;
+                  var body = el('div', 'wr-notif-body');
+                  var top = el('div', 'wr-notif-top');
+                  top.appendChild(el('span', 'wr-notif-name', '#' + (i + 1) + '  ' + app.name));
+                  top.appendChild(el('span', 'wr-notif-time', 'now'));
+                  body.appendChild(top);
+                  body.appendChild(el('div', 'wr-notif-msg', app.msg));
+                  n.appendChild(icon);
+                  n.appendChild(body);
+                  n.style.opacity = '0';
+                  stack.appendChild(n);
+                  wrLater(function () {
+                    anim(n, [
+                      { opacity: 0, transform: 'translateY(-90px) scale(.9)' },
+                      { opacity: 1, transform: 'translateY(8px) scale(1.02)', offset: 0.6 },
+                      { opacity: 1, transform: 'none' }
+                    ], 560, 0, 'cubic-bezier(.2,.8,.3,1)');
+                    anim(icon, [{ transform: 'scale(.4)' }, { transform: 'scale(1.18)', offset: 0.6 }, { transform: 'scale(1)' }], 520, 120);
+                    playTone(1046, 0.07, 'sine', 0.07, 0);
+                    playTone(1568, 0.09, 'sine', 0.06, 0.07);
+                  }, 800 + i * 620);
+                });
+                var cap = el('div', 'wr-sub small', W.appsCaption);
+                s.appendChild(cap);
+                anim(cap, [{ opacity: 0 }, { opacity: 0.85 }], 500, 800 + W.apps.length * 620 + 200);
+                return 800 + W.apps.length * 620 + 700;
+              }
+            },
+            { // 3. Favorite games: split screen + flip cards
+              bg: '#0d0d1a', exit: 'slash', split: true, hint: 'swipe ‹ › to continue',
+              build: function (s) {
+                s.classList.add('wr-split');
+                W.games.forEach(function (g, i) {
+                  var half = el('div', 'wr-half ' + (i === 0 ? 'cozy' : 'bold'));
+                  if (i === 0) {
+                    for (var b = 0; b < 9; b++) {
+                      var bub = el('div', 'wr-bubble');
+                      var sz = 16 + Math.random() * 46;
+                      bub.style.width = bub.style.height = sz + 'px';
+                      bub.style.left = (Math.random() * 92) + '%';
+                      bub.style.top = (20 + Math.random() * 70) + '%';
+                      bub.style.animationDelay = (Math.random() * 3) + 's';
+                      half.appendChild(bub);
+                    }
+                  } else {
+                    half.appendChild(el('div', 'wr-flash'));
+                  }
+                  var card = el('div', 'wr-flip');
+                  var inner = el('div', 'wr-flip-inner');
+                  var front = el('div', 'wr-face front');
+                  front.appendChild(el('div', 'wr-game-emoji', g.emoji));
+                  front.appendChild(el('div', 'wr-game-name', g.name));
+                  front.appendChild(el('div', 'wr-game-tag', g.tagline));
+                  var back = el('div', 'wr-face back');
+                  back.appendChild(el('div', 'wr-game-back', g.back));
+                  inner.appendChild(front);
+                  inner.appendChild(back);
+                  card.appendChild(inner);
+                  half.appendChild(card);
+                  s.appendChild(half);
+                  if (i === 0) {
+                    anim(card, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: 0.55 }, { transform: 'scale(.96)', offset: 0.8 }, { transform: 'scale(1)', opacity: 1 }], 800, 350);
+                    wrLater(function () { playTone(784, 0.1, 'sine', 0.07, 0); playTone(988, 0.12, 'sine', 0.07, 0.08); }, 400);
+                  } else {
+                    anim(card, [{ transform: 'translateY(-60%) scale(2.4)', opacity: 0 }, { transform: 'translateY(4%) scale(.95)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], 520, 1300, 'cubic-bezier(.6,0,.4,1)');
+                    var fl = half.querySelector('.wr-flash');
+                    anim(fl, [{ opacity: 0 }, { opacity: 0 , offset: 0.6 }, { opacity: 0.95, offset: 0.72 }, { opacity: 0 }], 1900, 0, 'linear');
+                    wrLater(function () { playTone(98, 0.35, 'sawtooth', 0.09, 0); playTone(1760, 0.06, 'square', 0.04, 0.02); }, 1650);
+                  }
+                });
+                var badge = el('div', 'wr-split-badge', 'FAVORITE GAMES');
+                s.appendChild(badge);
+                anim(badge, [{ transform: 'translate(-50%,-50%) scale(0) rotate(-8deg)' }, { transform: 'translate(-50%,-50%) scale(1) rotate(-4deg)' }], 500, 2000, SPRING);
+                var tip = el('div', 'wr-flip-tip', 'tap a game to flip it');
+                s.appendChild(tip);
+                anim(tip, [{ opacity: 0 }, { opacity: 0.85 }], 400, 2400);
+                return 2600;
+              }
+            },
+            { // 4. Favorite artists: vinyl countdown + bass drop
+              bg: 'linear-gradient(170deg, #121212 0%, #1f1f1f 60%, #2a0f1f 100%)', exit: 'vinyl',
+              build: function (s) {
+                kinetic(s, [{ t: 'TOP' }, { t: 'ARTISTS', color: '#ff4d7d' }], 0);
+                var list = el('div', 'wr-sleeves');
+                s.appendChild(list);
+                var n = W.artists.length;
+                var palette = ['#ff9f1c', '#2ec4b6', '#e71d36', '#7b2ff7', '#ffbf69'];
+                W.artists.slice(0, n - 1).forEach(function (name, i) {
+                  var rank = n - i;
+                  var row = el('div', 'wr-sleeve-row');
+                  var sleeve = el('div', 'wr-sleeve');
+                  sleeve.style.background = 'linear-gradient(135deg,' + palette[i % palette.length] + ', #111)';
+                  sleeve.appendChild(el('span', 'wr-sleeve-rank', '#' + rank));
+                  var disc = el('div', 'wr-disc');
+                  row.appendChild(disc);
+                  row.appendChild(sleeve);
+                  row.appendChild(el('div', 'wr-sleeve-name', name));
+                  row.style.opacity = '0';
+                  list.appendChild(row);
+                  wrLater(function () {
+                    anim(row, [{ opacity: 0, transform: 'translateX(-110%)' }, { opacity: 1, transform: 'none' }], 560, 0, 'cubic-bezier(.2,.9,.25,1)');
+                    anim(disc, [{ transform: 'translateX(0) rotate(0deg)' }, { transform: 'translateX(30px) rotate(200deg)' }], 700, 380, 'cubic-bezier(.3,.8,.3,1)');
+                    playTone(330 + i * 70, 0.1, 'triangle', 0.06, 0);
+                  }, 750 + i * 700);
+                });
+                var tDrum = 750 + (n - 1) * 700 + 200;
+                var tease = el('div', 'wr-tease', 'and your #1 artist is…');
+                s.appendChild(tease);
+                tease.style.opacity = '0';
+                wrLater(function () {
+                  anim(tease, [{ opacity: 0 }, { opacity: 1 }], 300, 0);
+                  anim(tease, [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], 260, 0, 'ease-in-out');
+                  for (var r = 0; r < 10; r++) playTone(140, 0.05, 'square', 0.035, r * 0.12);
+                }, tDrum);
+                var tSlam = tDrum + 1500;
+                var one = el('div', 'wr-number-one', W.artists[n - 1]);
+                one.style.opacity = '0';
+                s.appendChild(one);
+                wrLater(function () {
+                  anim(one, [
+                    { opacity: 0, transform: 'scale(4) rotate(-6deg)' },
+                    { opacity: 1, transform: 'scale(.88) rotate(2deg)', offset: 0.55 },
+                    { opacity: 1, transform: 'scale(1.08) rotate(-1deg)', offset: 0.78 },
+                    { opacity: 1, transform: 'scale(1) rotate(-2deg)' }
+                  ], 620, 0, 'cubic-bezier(.5,0,.3,1)');
+                  wrLater(function () {
+                    WR.stage.classList.remove('wr-shake');
+                    void WR.stage.offsetWidth;
+                    WR.stage.classList.add('wr-shake');
+                    launchConfetti();
+                    playTone(55, 0.7, 'sine', 0.5, 0);
+                    playTone(82, 0.45, 'square', 0.12, 0);
+                    playTone(41, 0.9, 'sine', 0.35, 0.05);
+                  }, 330);
+                }, tSlam);
+                return tSlam + 1200;
+              }
+            },
+            { // 5. Closing card
+              bg: 'linear-gradient(160deg, #fd79a8 0%, #e84393 55%, #a01a58 100%)', exit: 'circle',
+              build: function (s) {
+                var big = el('div', 'wr-close-stat', W.closing.stat);
+                s.appendChild(big);
+                anim(big, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 700, 200, SPRING);
+                var lab = el('div', 'wr-close-label', W.closing.label);
+                s.appendChild(lab);
+                anim(lab, [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], 500, 650);
+                var sub = el('div', 'wr-sub', W.closing.sub);
+                s.appendChild(sub);
+                anim(sub, [{ opacity: 0 }, { opacity: 0.95 }], 600, 1100);
+                var nxt = el('div', 'wr-sub small', W.closing.next);
+                s.appendChild(nxt);
+                anim(nxt, [{ opacity: 0 }, { opacity: 0.85 }], 600, 1800);
+                return 2200;
+              }
+            }
+          ];
+
+          function wrRenderBars(i, dur) {
+            WR.bars.innerHTML = '';
+            WR_SLIDES.forEach(function (_, k) {
+              var b = el('div', 'wr-bar' + (k < i ? ' done' : ''));
+              var fill = el('i');
+              b.appendChild(fill);
+              WR.bars.appendChild(b);
+              if (k === i) anim(fill, [{ width: '0%' }, { width: '100%' }], dur, 0, 'linear');
+            });
+          }
+
+          function wrShow(i, how, origin) {
+            var def = WR_SLIDES[i];
+            var old = WR.current;
+            wrClearTimers();
+            WR.hint.classList.remove('show');
+            WR.hint.textContent = def.hint || (i === WR_SLIDES.length - 1 ? 'tap to return to the island ›' : 'tap to continue ›');
+            var slide = el('div', 'wr-slide');
+            slide.style.background = def.bg;
+            var dur = def.build(slide);
+            WR.idx = i;
+            WR.current = slide;
+            wrRenderBars(i, dur);
+            wrLater(function () { WR.hint.classList.add('show'); }, dur);
+
+            if (!old || how === 'none') {
+              if (old) old.remove();
+              WR.host.appendChild(slide);
+              return;
+            }
+            WR.busy = true;
+            var ox = origin ? origin.x : WR.stage.clientWidth / 2;
+            var oy = origin ? origin.y : WR.stage.clientHeight / 2;
+            var done = function () { if (old.parentNode) old.remove(); WR.busy = false; };
+            if (how === 'back') {
+              WR.host.appendChild(slide);
+              anim(slide, [{ opacity: 0 }, { opacity: 1 }], 280, 0, 'ease-out');
+              setTimeout(done, 300);
+              return;
+            }
+            var exit = WR_SLIDES[(i - 1 + WR_SLIDES.length) % WR_SLIDES.length].exit;
+            if (exit === 'vinyl') {
+              WR.host.insertBefore(slide, old);
+              anim(old, [
+                { transform: 'scale(1) rotate(0deg)', borderRadius: '0%', opacity: 1 },
+                { transform: 'scale(.55) rotate(260deg)', borderRadius: '50%', opacity: 1, offset: 0.55 },
+                { transform: 'scale(.05) rotate(720deg)', borderRadius: '50%', opacity: 0 }
+              ], 900, 0, 'cubic-bezier(.5,0,.6,1)');
+              setTimeout(done, 920);
+              return;
+            }
+            WR.host.appendChild(slide);
+            if (exit === 'swipeUp') {
+              anim(old, [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], 480, 0, 'cubic-bezier(.65,0,.35,1)');
+              anim(slide, [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], 480, 0, 'cubic-bezier(.65,0,.35,1)');
+              setTimeout(done, 500);
+            } else if (exit === 'slash') {
+              anim(slide, [
+                { clipPath: 'polygon(0% 0%, 0% 0%, -45% 100%, -45% 100%)' },
+                { clipPath: 'polygon(0% 0%, 145% 0%, 100% 100%, -45% 100%)' }
+              ], 560, 0, 'cubic-bezier(.7,0,.25,1)');
+              anim(old, [{ transform: 'translateX(0)' }, { transform: 'translateX(12%)' }], 560, 0, 'ease-in');
+              setTimeout(done, 580);
+            } else if (exit === 'zoom') {
+              anim(old, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(3.2)', opacity: 0 }], 600, 0, 'cubic-bezier(.6,0,.8,.4)');
+              anim(slide, [
+                { clipPath: 'circle(0% at 50% 50%)' },
+                { clipPath: 'circle(0% at 50% 50%)', offset: 0.3 },
+                { clipPath: 'circle(150% at 50% 50%)' }
+              ], 750, 0, 'cubic-bezier(.7,0,.2,1)');
+              setTimeout(done, 770);
+            } else {
+              anim(slide, [
+                { clipPath: 'circle(0px at ' + ox + 'px ' + oy + 'px)' },
+                { clipPath: 'circle(150% at ' + ox + 'px ' + oy + 'px)' }
+              ], 680, 0, 'cubic-bezier(.7,0,.2,1)');
+              setTimeout(done, 700);
+            }
+            playTone(300, 0.15, 'triangle', 0.04, 0);
+            playTone(520, 0.12, 'triangle', 0.035, 0.05);
+          }
+
+          function nextWrapped(origin) {
+            if (WR.busy) return;
+            if (WR.idx >= WR_SLIDES.length - 1) { closeWrappedModal(); return; }
+            wrShow(WR.idx + 1, 'next', origin);
+          }
+          function prevWrapped() {
+            if (WR.busy || WR.idx === 0) return;
+            wrShow(WR.idx - 1, 'back');
           }
 
           function openWrappedModal() {
             modalOpen = true;
             resetJoystick();
             sfx.tap();
-            wrappedIndex = 0;
-            renderWrappedSlide();
+            WR.host.innerHTML = '';
+            WR.current = null;
+            WR.busy = false;
             document.getElementById('wrapped-modal').classList.add('open');
+            wrShow(0, 'none');
           }
 
           function closeWrappedModal() {
             sfx.tap();
+            wrClearTimers();
             document.getElementById('wrapped-modal').classList.remove('open');
+            WR.host.innerHTML = '';
+            WR.current = null;
             modalOpen = false;
           }
 
@@ -3060,42 +3603,34 @@
             closeWrappedModal();
           });
 
-          var touchStartX = 0;
-          var wrappedCardEl = document.getElementById('wrapped-card');
-          wrappedCardEl.addEventListener('touchstart', function (e) {
-            touchStartX = e.touches[0].clientX;
-          });
-          wrappedCardEl.addEventListener('touchend', function (e) {
-            var dx = e.changedTouches[0].clientX - touchStartX;
-            if (Math.abs(dx) > 40) {
-              if (dx < 0) nextWrapped();
-              else prevWrapped();
-            }
-          });
-          wrappedCardEl.addEventListener('click', function (e) {
-            if (e.target.id === 'close-wrapped-btn') return;
-            var rect = wrappedCardEl.getBoundingClientRect();
-            if (e.clientX - rect.left < rect.width * 0.35) prevWrapped();
-            else nextWrapped();
-          });
-
-          function nextWrapped() {
-            sfx.tap();
-            if (wrappedIndex < CONTENT.wrapped.length - 1) {
-              wrappedIndex++;
-              renderWrappedSlide();
-            } else {
-              closeWrappedModal();
-            }
-          }
-
-          function prevWrapped() {
-            sfx.tap();
-            if (wrappedIndex > 0) {
-              wrappedIndex--;
-              renderWrappedSlide();
-            }
-          }
+          (function wrInput() {
+            var sx = 0, sy = 0, st = 0, active = false;
+            WR.stage.addEventListener('pointerdown', function (e) {
+              if (e.target.closest('.wr-close')) return;
+              active = true; sx = e.clientX; sy = e.clientY; st = Date.now();
+            });
+            WR.stage.addEventListener('pointerup', function (e) {
+              if (!active) return;
+              active = false;
+              var dx = e.clientX - sx, dy = e.clientY - sy;
+              if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) nextWrapped(); else prevWrapped();
+                return;
+              }
+              if (dy < -55 && Math.abs(dy) > Math.abs(dx)) { nextWrapped(); return; }
+              if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
+              var card = e.target.closest('.wr-flip');
+              if (card) {
+                card.classList.toggle('flipped');
+                playTone(660, 0.08, 'triangle', 0.06, 0);
+                return;
+              }
+              var rect = WR.stage.getBoundingClientRect();
+              if (e.clientX - rect.left < rect.width * 0.3) prevWrapped();
+              else nextWrapped({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+            });
+            WR.stage.addEventListener('pointercancel', function () { active = false; });
+          })();
 
           function openFinaleModal() {
             modalOpen = true;
@@ -3114,6 +3649,22 @@
             modalOpen = false;
           });
 
+          (function screenDiagnostics() {
+            var taps = [];
+            document.getElementById('bone-counter').addEventListener('click', function () {
+              var now = Date.now();
+              taps = taps.filter(function (t) { return now - t < 2500; });
+              taps.push(now);
+              if (taps.length < 5) return;
+              taps = [];
+              var cv = renderer.domElement.getBoundingClientRect();
+              var sa = getComputedStyle(document.documentElement);
+              showToast('inner ' + innerWidth + 'x' + innerHeight + ' · screen ' + screen.width + 'x' + screen.height +
+                ' · canvas ' + Math.round(cv.top) + '→' + Math.round(cv.bottom) + ' · app ' + sa.getPropertyValue('--app-h') +
+                ' · standalone ' + (navigator.standalone === true ? 'yes' : 'no'));
+            });
+          })();
+
           function triggerInteraction(target) {
             if (target.type === 'memory') openMemoryModal(target);
             else if (target.type === 'wrapped') openWrappedModal();
@@ -3123,8 +3674,24 @@
           /* -------------------------------------------------------------------
              12. RESIZE HANDLER
              ------------------------------------------------------------------- */
+          // Pin every full-screen layer to an explicit pixel height. iOS Home Screen apps with a
+          // translucent status bar lay the page out ~1 status-bar shorter than the screen, which
+          // otherwise leaves an empty strip at the bottom.
+          function applyAppHeight(v) {
+            var px = v.h + 'px';
+            var de = document.documentElement;
+            de.style.setProperty('--app-h', px);
+            de.style.height = px;
+            document.body.style.height = px;
+            var cc = document.getElementById('canvas-container');
+            if (cc) cc.style.height = px;
+            var cf = document.getElementById('confetti-canvas');
+            if (cf) cf.style.height = px;
+          }
+
           function onResize() {
             var v = getViewportSize();
+            applyAppHeight(v);
             camera.aspect = v.w / v.h;
             camera.updateProjectionMatrix();
             renderer.setSize(v.w, v.h);

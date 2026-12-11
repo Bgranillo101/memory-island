@@ -4,7 +4,7 @@
  * - Photos: cached the first time a memory is opened, cache-first afterwards.
  * Bump VERSION whenever shell assets change so old caches are dropped.
  */
-var VERSION = 'mi-v1';
+var VERSION = 'mi-v2';
 var SHELL = [
   './',
   './index.html',
@@ -38,7 +38,9 @@ self.addEventListener('fetch', function (e) {
   var isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('.json');
   if (isPage) {
     e.respondWith(
-      fetch(req).then(function (res) {
+      // no-cache: always revalidate with the server, so the 10-minute HTTP cache on
+      // GitHub Pages can't serve a stale copy of the game after an update
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
         var copy = res.clone();
         caches.open(VERSION).then(function (c) { c.put(req, copy); });
         return res;
