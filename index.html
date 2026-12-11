@@ -1100,7 +1100,7 @@
               games: [
                 // back: '' = card doesn't flip
                 { name: 'Adopt Me', logo: 'assets/wrapped/adoptme.png', emoji: '🐶🏡', tagline: 'the cozy one', back: '' },
-                { name: 'Fortnite', logo: 'assets/wrapped/fortnite.png', emoji: '🪂⚡', tagline: 'the sweaty one', back: 'Drop in, squad up, and somehow always end up in the storm 🌪️' }
+                { name: 'Fortnite', logo: 'assets/wrapped/fortnite.png', emoji: '🪂⚡', tagline: 'the sweaty one', back: 'Drop in, squad up, and either cook or get cooked 🍳🔥' }
               ],
               // Countdown order: #5 first, last entry is #1. Photos from Wikimedia Commons (see credits).
               artists: [
@@ -3343,7 +3343,7 @@
             { // 2. Most used apps: notifications dropping in
               bg: 'linear-gradient(170deg, #1b1446 0%, #3b1c7a 60%, #5b21b6 100%)', exit: 'swipeUp',
               build: function (s) {
-                kinetic(s, [{ t: 'YOUR TOP' }, { t: 'APPS', color: '#7cf3ff' }], 0);
+                kinetic(s, [{ t: 'OUR TOP' }, { t: 'APPS', color: '#7cf3ff' }], 0);
                 var stack = el('div', 'wr-notifs');
                 s.appendChild(stack);
                 W.apps.forEach(function (app, i) {
