@@ -2483,14 +2483,9 @@
                 g.add(rock);
               });
             } else if (propType === 'moriarty') {
-              g.add(createConformingPad(cx, cz, centerY, 2.65, 0xc97b53, { sx: 1.08, sz: 0.96, lift: 0.025 }));
-              g.add(createConformingPad(cx, cz, centerY, 1.7, 0xdda171, { sx: 1.04, sz: 0.88, lift: 0.04, ox: 0.2, oz: 0.3 }));
-              var adobeStep = toonMat(0xe7c8a0);
-              [[-0.1, 1.15], [-0.05, 1.58], [0.45, 1.38]].forEach(function (s) {
-                var st = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.3), adobeStep);
-                placeOnSlope(st, cx, cz, centerY, s[0], s[1], 0.05, 1.0);
-                g.add(st);
-              });
+              g.add(createConformingPad(cx, cz, centerY, 2.65, 0xa9b46a, { sx: 1.08, sz: 0.96, lift: 0.025 }));
+              g.add(createConformingPad(cx, cz, centerY, 1.2, 0xcfa774, { sx: 1.35, sz: 0.8, lift: 0.04, ox: 0.35, oz: -0.2 }));
+              g.add(createConformingPad(cx, cz, centerY, 0.36, 0x6b4a2f, { sx: 1.3, sz: 0.9, lift: 0.05, ox: 1.05, oz: 0.8 }));
             } else if (propType === 'halloween_25') {
               g.add(createConformingPad(cx, cz, centerY, 2.65, 0x5a4636, { sx: 1.05, sz: 0.98, lift: 0.025 }));
               g.add(createConformingPad(cx, cz, centerY, 1.75, 0x8d5b34, { sx: 1.0, sz: 0.9, lift: 0.04, ox: -0.15, oz: 0.2 }));
@@ -2699,38 +2694,192 @@
                 });
               });
             } else if (mem.propType === 'moriarty') {
-              var adobeGroup = new THREE.Group();
-              var adobe = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.25, 1.15), toonMat(0xe2a07a));
-              adobe.position.y = 0.62;
-              adobe.castShadow = true;
-              addToonOutline(adobe, 1.04);
-              var adobeSkirt = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.38, 1.17), toonMat(0xc4825e));
-              adobeSkirt.position.y = -0.17;
-              var door = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.08), woodMat);
-              door.position.set(0, 0.38, 0.59);
-              adobeGroup.add(adobe, adobeSkirt, door);
+              // Small New Mexico ranch: big two-story farmhouse, corral, a cow and a pig
+              var house = new THREE.Group();
+              var wallMat = toonMat(0xf1e6cf);
+              var roofMat = toonMat(0x8c2f39);
+              var winMat = toonMat(0x3d5a80);
+              var walls = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.15, 0.95), wallMat);
+              walls.position.y = 0.575;
+              walls.castShadow = true;
+              addToonOutline(walls, 1.03);
+              var houseSkirt = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.4, 0.97), toonMat(0xb08a6a));
+              houseSkirt.position.y = -0.18;
+              house.add(walls, houseSkirt);
+              [-1, 1].forEach(function (sd) {
+                var panel = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 0.66), roofMat);
+                panel.position.set(0, 1.36, sd * 0.25);
+                panel.rotation.x = sd * 0.62;
+                panel.castShadow = true;
+                addToonOutline(panel, 1.04);
+                house.add(panel);
+              });
+              var gableShape = new THREE.Shape();
+              gableShape.moveTo(-0.48, 0);
+              gableShape.lineTo(0.48, 0);
+              gableShape.lineTo(0, 0.38);
+              gableShape.lineTo(-0.48, 0);
+              var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 0.05, bevelEnabled: false });
+              [-0.745, 0.695].forEach(function (gx) {
+                var gable = new THREE.Mesh(gableGeo, wallMat);
+                gable.rotation.y = Math.PI / 2;
+                gable.position.set(gx, 1.15, 0);
+                house.add(gable);
+              });
+              var chimney = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.5, 0.18), toonMat(0xa44a3f));
+              chimney.position.set(0.45, 1.55, -0.2);
+              addToonOutline(chimney, 1.06);
+              house.add(chimney);
+              [[-0.42, 0.85], [0.42, 0.85], [-0.45, 0.38], [0.45, 0.38], [0, 0.85]].forEach(function (wp) {
+                var win = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.03), winMat);
+                win.position.set(wp[0], wp[1], 0.485);
+                house.add(win);
+              });
+              var hDoor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.48, 0.03), woodMat);
+              hDoor.position.set(0, 0.24, 0.485);
+              house.add(hDoor);
+              var porch = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.45), woodMat);
+              porch.position.set(0, 0.06, 0.7);
+              var porchRoof = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.05, 0.5), roofMat);
+              porchRoof.position.set(0, 0.72, 0.72);
+              porchRoof.rotation.x = 0.15;
+              addToonOutline(porchRoof, 1.05);
+              house.add(porch, porchRoof);
+              [-0.72, 0.72].forEach(function (px) {
+                var post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.66, 6), toonMat(0xffffff));
+                post.position.set(px, 0.39, 0.9);
+                house.add(post);
+              });
               var bulbs = [];
-              for (var s = -0.7; s <= 0.7; s += 0.35) {
-                var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
-                bulb.position.set(s, 1.22, 0.63);
-                adobeGroup.add(bulb);
+              for (var s = -0.7; s <= 0.71; s += 0.35) {
+                var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe066 }));
+                bulb.position.set(s, 0.64, 0.97);
+                house.add(bulb);
                 bulbs.push(bulb);
               }
-              placeOnSlope(adobeGroup, cx, cz, memY, 0, -0.45, 0.02, 0.0);
-              g.add(adobeGroup);
-              var cactus = createCapsule(0.14, 0.72, toonMat(0x4f772d), true, 1.07);
-              placeOnSlope(cactus, cx, cz, memY, 1.25, 0.35, 0.42, 0.35);
+              placeOnSlope(house, cx, cz, memY, 0.35, -0.75, 0.02, 0.0);
+              g.add(house);
+
+              var cactus = createCapsule(0.12, 0.6, toonMat(0x4f772d), true, 1.07);
+              placeOnSlope(cactus, cx, cz, memY, 1.6, -0.25, 0.36, 0.35);
               g.add(cactus);
-              var weed = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), toonMat(0xb08850, { wireframe: true }));
+
+              // Corral fence (L-shape) on the front-left
+              var fenceMat = toonMat(0x8a5a3b);
+              var fencePts = [[-1.55, 0.15], [-1.55, 0.65], [-1.55, 1.15], [-1.0, 1.15], [-0.45, 1.15]];
+              fencePts.forEach(function (fp, i) {
+                var fpost = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.44, 6), fenceMat);
+                placeOnSlope(fpost, cx, cz, memY, fp[0], fp[1], 0.2, 0.0);
+                g.add(fpost);
+                if (i === 0) return;
+                var prev = fencePts[i - 1];
+                var mx = (fp[0] + prev[0]) / 2, mz = (fp[1] + prev[1]) / 2;
+                var len = Math.hypot(fp[0] - prev[0], fp[1] - prev[1]);
+                [0.16, 0.32].forEach(function (ry) {
+                  var rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.04, 0.03), fenceMat);
+                  placeOnSlope(rail, cx, cz, memY, mx, mz, ry, 0.0, Math.atan2(-(fp[1] - prev[1]), fp[0] - prev[0]));
+                  g.add(rail);
+                });
+              });
+
+              // Cow (in the corral)
+              var cow = new THREE.Group();
+              var cowW = toonMat(0xfaf7f2);
+              var cowB = toonMat(0x222222);
+              var cowBody = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.32, 0.32), cowW);
+              cowBody.position.y = 0.42;
+              cowBody.castShadow = true;
+              addToonOutline(cowBody, 1.05);
+              cow.add(cowBody);
+              [[-0.12, 0.47, 0.165], [0.14, 0.38, 0.165], [-0.05, 0.4, -0.165], [0.16, 0.48, -0.165]].forEach(function (sp) {
+                var spot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), cowB);
+                spot.scale.set(1.2, 0.9, 0.25);
+                spot.position.set(sp[0], sp[1], sp[2]);
+                cow.add(spot);
+              });
+              [[0.21, 0.1], [0.21, -0.1], [-0.21, 0.1], [-0.21, -0.1]].forEach(function (lp) {
+                var cleg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.28, 6), cowW);
+                cleg.position.set(lp[0], 0.14, lp[1]);
+                cow.add(cleg);
+              });
+              var cowHead = new THREE.Group();
+              cowHead.position.set(0.3, 0.5, 0);
+              var cHead = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.2), cowW);
+              cHead.position.set(0.1, 0, 0);
+              addToonOutline(cHead, 1.06);
+              var snout = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.13, 0.18), toonMat(0xf4a6b6));
+              snout.position.set(0.23, -0.05, 0);
+              cowHead.add(cHead, snout);
+              [-1, 1].forEach(function (sd) {
+                var horn = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.1, 6), toonMat(0xe9dcc0));
+                horn.position.set(0.06, 0.15, sd * 0.07);
+                var cear = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.1), cowB);
+                cear.position.set(0.04, 0.06, sd * 0.14);
+                cowHead.add(horn, cear);
+              });
+              cow.add(cowHead);
+              var cowTail = new THREE.Group();
+              cowTail.position.set(-0.3, 0.52, 0);
+              var tailMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.28, 5), cowB);
+              tailMesh.position.y = -0.14;
+              cowTail.add(tailMesh);
+              cow.add(cowTail);
+              cow.rotation.y = 0.5;
+              placeOnSlope(cow, cx, cz, memY, -0.95, 0.65, 0.0, 0.0);
+              g.add(cow);
+
+              // Pig (by the mud patch)
+              var pig = new THREE.Group();
+              var pinkM = toonMat(0xf7a8b8);
+              var pigBody = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), pinkM);
+              pigBody.scale.set(1.35, 0.95, 1);
+              pigBody.position.y = 0.25;
+              pigBody.castShadow = true;
+              addToonOutline(pigBody, 1.06);
+              var pigHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), pinkM);
+              pigHead.position.set(0.27, 0.29, 0);
+              addToonOutline(pigHead, 1.07);
+              var pigSnout = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 10), toonMat(0xe5839b));
+              pigSnout.rotation.z = Math.PI / 2;
+              pigSnout.position.set(0.4, 0.27, 0);
+              pig.add(pigBody, pigHead, pigSnout);
+              [-1, 1].forEach(function (sd) {
+                var pear = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 6), pinkM);
+                pear.position.set(0.25, 0.42, sd * 0.07);
+                pear.rotation.x = sd * 0.4;
+                pig.add(pear);
+              });
+              [[0.13, 0.09], [0.13, -0.09], [-0.13, 0.09], [-0.13, -0.09]].forEach(function (lp) {
+                var pleg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.12, 6), pinkM);
+                pleg.position.set(lp[0], 0.06, lp[1]);
+                pig.add(pleg);
+              });
+              var pigTail = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 5, 10), pinkM);
+              pigTail.position.set(-0.28, 0.3, 0);
+              pigTail.rotation.y = Math.PI / 2;
+              pig.add(pigTail);
+              pig.rotation.y = 2.4;
+              var pigY = placeOnSlope(pig, cx, cz, memY, 1.05, 0.8, 0.0, 0.0);
+              g.add(pig);
+
+              var weed = new THREE.Mesh(new THREE.IcosahedronGeometry(0.15, 1), toonMat(0xb08850, { wireframe: true }));
               g.add(weed);
               landmarkAnims.push(function (t) {
                 bulbs.forEach(function (b, i) {
                   b.material.color.setHex(Math.sin(t * 4.5 - i * 1.1) > 0 ? 0xfff3b0 : 0x9c6a1c);
                 });
-                var ph = (t * 0.16) % 1;
-                var wx = -1.9 + ph * 3.8;
-                weed.position.set(wx, lY(wx, 1.0) + 0.17 + Math.abs(Math.sin(ph * 18)) * 0.12, 1.0);
-                weed.rotation.z = -wx / 0.17;
+                // cow grazes: head dips down and back up, tail swishes
+                cowHead.rotation.z = -0.1 - 0.55 * Math.pow(Math.max(0, Math.sin(t * 0.7)), 2);
+                cowTail.rotation.x = Math.sin(t * 2.4) * 0.5;
+                // pig wiggles in place, tail spins
+                pig.rotation.y = 2.4 + Math.sin(t * 1.3) * 0.45;
+                pig.position.y = pigY + Math.abs(Math.sin(t * 5)) * 0.025;
+                pigTail.rotation.x = t * 6;
+                // tumbleweed rolls along the front edge
+                var ph = (t * 0.15) % 1;
+                var wx = -1.3 + ph * 2.6;
+                weed.position.set(wx, lY(wx, 1.6) + 0.15 + Math.abs(Math.sin(ph * 16)) * 0.1, 1.6);
+                weed.rotation.z = -wx / 0.15;
                 weed.scale.setScalar(fadeEnds(ph, 8));
               });
             } else if (mem.propType === 'halloween_25') {
